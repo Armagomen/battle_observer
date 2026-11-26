@@ -241,6 +241,14 @@ def find_similar_attr_name(obj, target_name):
     return None
 
 
+def _get_class_full_name(wg_class):
+    module_name = getattr(wg_class, '__module__', '')
+    c_name = getattr(wg_class, '__name__', wg_class.__class__.__name__)
+    if module_name and module_name != '__main__':
+        return "{0}.{1}".format(module_name, c_name)
+    return c_name
+
+
 def overrideMethod(wg_class, _method_name='__init__'):
     """
     wg_class: class object
@@ -251,11 +259,14 @@ def overrideMethod(wg_class, _method_name='__init__'):
     def outer(new_method):
         if method_name is None:
             return new_method
-        class_name = getattr(wg_class, '__name__', wg_class.__class__.__name__)
+
+        class_name = _get_class_full_name(wg_class)
         full_name_with_class = "{0}.{1}*{2}".format(class_name, method_name, new_method.__name__)
+
         if full_name_with_class in base_before_override:
             logger.logDebug('overrideMethod: {} already added to storage', full_name_with_class)
             return new_method
+
         old_method = getattr(wg_class, method_name)
         if callable(old_method):
             base_before_override[full_name_with_class] = old_method
@@ -271,8 +282,9 @@ def overrideMethod(wg_class, _method_name='__init__'):
 def cancelOverride(wg_class, _method_name, replaced_name):
     method_name = find_similar_attr_name(wg_class, _method_name)
     if method_name is not None:
-        class_name = getattr(wg_class, '__name__', wg_class.__class__.__name__)
+        class_name = _get_class_full_name(wg_class)
         full_name_with_class = '{0}.{1}*{2}'.format(class_name, method_name, replaced_name)
+
         if full_name_with_class in base_before_override:
             setattr(wg_class, method_name, base_before_override.pop(full_name_with_class))
             logger.logDebug('cancelOverride: override {} removed', full_name_with_class)

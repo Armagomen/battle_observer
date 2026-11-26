@@ -104,9 +104,9 @@ class Updater(IBOUpdater):
         self.logger.logInfo(LOG_MESSAGES.STARTED, version, url)
 
         def success():
-            self.logger.logInfo(LOG_MESSAGES.FINISHED, path)
-            self.setWaitingState(False)
             self.updateFiles(path, version)
+            self.setWaitingState(False)
+            self.logger.logInfo(LOG_MESSAGES.FINISHED, path)
 
         def failure(_url):
             self.setWaitingState(False)
