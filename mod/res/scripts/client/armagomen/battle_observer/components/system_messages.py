@@ -8,7 +8,8 @@ from armagomen._logger import IALogger
 from armagomen.battle_observer.i18n.donate_messages import MESSAGES
 from armagomen.battle_observer.shared.interface import IBOOnline
 from armagomen.utils.async_request import async_url_request
-from armagomen.utils.common import openWebBrowser, overrideMethod
+from armagomen.utils.common import openWebBrowser
+from armagomen.utils.override import overrideMethod
 from gui.clans.clan_cache import g_clanCache
 from gui.shared import event_dispatcher
 from gui.shared.personality import ServicesLocator

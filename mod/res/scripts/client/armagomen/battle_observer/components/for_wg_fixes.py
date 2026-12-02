@@ -1,6 +1,6 @@
 from armagomen._constants import DAMAGE_LOG, GLOBAL
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import toggleOverride
+from armagomen.utils.override import toggleOverride
 from gui.battle_control.battle_constants import PERSONAL_EFFICIENCY_TYPE
 from gui.Scaleform.daapi.view.battle.shared.damage_log_panel import _LogViewComponent, DamageLogPanel
 from helpers import dependency

@@ -226,77 +226,6 @@ def cleanupObserverUpdates():
     cleanupPath(root, safe=True)
 
 
-base_before_override = {}
-
-
-def find_similar_attr_name(obj, target_name):
-    attrs = dir(obj)
-    if target_name in attrs:
-        return target_name
-    for name in attrs:
-        if target_name in name:
-            logger.logDebug('{} {}', target_name, name)
-            return name
-    logger.logError("overrideError: method >> {} << do not find in >> {} <<", target_name, str(obj))
-    return None
-
-
-def _get_class_full_name(wg_class):
-    module_name = getattr(wg_class, '__module__', '')
-    c_name = getattr(wg_class, '__name__', wg_class.__class__.__name__)
-    if module_name and module_name != '__main__':
-        return "{0}.{1}".format(module_name, c_name)
-    return c_name
-
-
-def overrideMethod(wg_class, _method_name='__init__'):
-    """
-    wg_class: class object
-    method_name: Unicode, default __init__
-    """
-    method_name = find_similar_attr_name(wg_class, _method_name)
-
-    def outer(new_method):
-        if method_name is None:
-            return new_method
-
-        class_name = _get_class_full_name(wg_class)
-        full_name_with_class = "{0}.{1}*{2}".format(class_name, method_name, new_method.__name__)
-
-        if full_name_with_class in base_before_override:
-            logger.logDebug('overrideMethod: {} already added to storage', full_name_with_class)
-            return new_method
-
-        old_method = getattr(wg_class, method_name)
-        if callable(old_method):
-            base_before_override[full_name_with_class] = old_method
-            setattr(wg_class, method_name, lambda *args, **kwargs: new_method(old_method, *args, **kwargs))
-            logger.logDebug('overrideMethod: Set override to {}.{} >> {func}', class_name, method_name, func=new_method)
-        else:
-            logger.logError('overrideMethod: {}.{} is not callable', class_name, method_name)
-        return new_method
-
-    return outer
-
-
-def cancelOverride(wg_class, _method_name, replaced_name):
-    method_name = find_similar_attr_name(wg_class, _method_name)
-    if method_name is not None:
-        class_name = _get_class_full_name(wg_class)
-        full_name_with_class = '{0}.{1}*{2}'.format(class_name, method_name, replaced_name)
-
-        if full_name_with_class in base_before_override:
-            setattr(wg_class, method_name, base_before_override.pop(full_name_with_class))
-            logger.logDebug('cancelOverride: override {} removed', full_name_with_class)
-
-
-def toggleOverride(obj, method_name, func, enable):
-    if enable:
-        overrideMethod(obj, method_name)(func)
-    else:
-        cancelOverride(obj, method_name, func.__name__)
-
-
 def percentToColor(percent, saturation=0.5, brightness=1.0, color_blind=False, as_int=False):
     """
     Returns a HEX color code based on percent.
@@ -406,7 +335,7 @@ def safe_import(iterPatches, noneResults=False):
                 result.append(cls)
                 continue
             else:
-                logger.logError('Import error: {} has no attribute {}', str(module), name)
+                logger.logError('Import error: module >> {} << has no attribute >> {} <<', str(module), name)
         if noneResults:
             result.append(None)
 

@@ -58,6 +58,10 @@ def init():
     from realm import CURRENT_REALM
     if CURRENT_REALM == "RU":
         return
+
+    from BattleReplay import isLoading, isPlaying
+    isReplay = isLoading() or isPlaying()
+
     from helpers.dependency import _g_manager, DependencyManager
 
     manager = _g_manager  # type: DependencyManager
@@ -65,9 +69,11 @@ def init():
     manager.addInstance(IALogger, ALogger(logging.getLogger(__name__)), finalizer='fini')
 
     from armagomen.battle_observer import Core, IBOCore
-    from armagomen.battle_observer.updater import Updater, IBOUpdater
+    manager.addInstance(IBOCore, Core(__version__, isReplay), finalizer='fini')
 
-    manager.addInstance(IBOCore, Core(__version__), finalizer='fini')
+    if isReplay:
+        return
+    from armagomen.battle_observer.updater import Updater, IBOUpdater
     manager.addInstance(IBOUpdater, Updater(__version__), finalizer='fini')
 
 

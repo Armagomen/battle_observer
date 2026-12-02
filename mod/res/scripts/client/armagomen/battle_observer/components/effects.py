@@ -1,6 +1,6 @@
 from armagomen._constants import EFFECTS
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import overrideMethod
+from armagomen.utils.override import overrideMethod
 from AvatarInputHandler.control_modes import SniperControlMode
 from helpers import dependency
 from helpers.bound_effects import ModelBoundEffects

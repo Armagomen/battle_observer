@@ -3,7 +3,6 @@ from __future__ import absolute_import
 from sys import version
 
 from armagomen._logger import IALogger
-from BattleReplay import isLoading, isPlaying
 from helpers import dependency
 from realm import CURRENT_REALM
 
@@ -18,15 +17,12 @@ class IBOCore(object):
 class Core(IBOCore):
     logger = dependency.descriptor(IALogger)
 
-    @property
-    def isReplay(self):
-        return isLoading() or isPlaying()
-
-    def __init__(self, modVersion):
+    def __init__(self, modVersion, isReplay):
         self.logger.logInfo("Initializing Core v{} - Launched at python v{} region={}", modVersion, version, CURRENT_REALM)
         self.version = modVersion
         self.hangar_settings = None
         self.hangar_gf = None
+        self.isReplay = isReplay
 
         from armagomen.battle_observer.settings import register_settings
         register_settings()

@@ -1,12 +1,10 @@
 from __future__ import division
 
-import BigWorld
-
 from aih_constants import SHOT_RESULT
 from armagomen._constants import ARMOR_CALC, GLOBAL
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.interface import IShotResultHelper
-from armagomen.utils.common import overrideMethod
+from armagomen.utils.override import overrideMethod
 from AvatarInputHandler.gun_marker_ctrl import _CrosshairShotResults, computePiercingPowerAtDist
 from constants import SHELL_MECHANICS_TYPE, SHELL_TYPES
 from DestructibleEntity import DestructibleEntity
@@ -33,9 +31,8 @@ class _ShotResult(_CrosshairShotResults):
         return entity.isDestructibleComponent(componentID) if isinstance(entity, DestructibleEntity) else True
 
     @classmethod
-    def _getShotResult(cls, gunMarker, multiplier):
+    def _getShotResult(cls, gunMarker, multiplier, player):
         collision = gunMarker.collData
-        player = BigWorld.player()
         if player is None or cls._collisionIsBad(collision) or collision.entity.publicInfo['team'] == player.team:
             return cls.UNDEFINED_RESULT
         return cls._result(gunMarker, multiplier, player)
@@ -181,8 +178,7 @@ class _ShotResult(_CrosshairShotResults):
 class _ShotResultAll(_ShotResult):
 
     @classmethod
-    def _getShotResult(cls, gunMarker, multiplier):
-        player = BigWorld.player()
+    def _getShotResult(cls, gunMarker, multiplier, player):
         if player is None or cls._collisionIsBad(gunMarker.collData):
             return cls.UNDEFINED_RESULT
         return cls._result(gunMarker, multiplier, player)
@@ -192,6 +188,7 @@ class ShotResultIndicatorPlugin(plugins.ShotResultIndicatorPlugin):
     settingsLoader = dependency.descriptor(IBOSettingsLoader)
 
     def __init__(self, parentObj):
+        self._avatar = None
         super(ShotResultIndicatorPlugin, self).__init__(parentObj)
         self.__data = None
         self.__resolver = _ShotResultAll if self.settingsLoader.getSetting(ARMOR_CALC.NAME, ARMOR_CALC.ON_ALLY) else _ShotResult
@@ -199,7 +196,7 @@ class ShotResultIndicatorPlugin(plugins.ShotResultIndicatorPlugin):
     def __onGunMarkerStateChanged(self, markerType, gunMarkerState, supportMarkersInfo):
         if not self.__isEnabled:
             return
-        shot_result, data = self.__resolver._getShotResult(gunMarkerState, self.__piercingMultiplier)
+        shot_result, data = self.__resolver._getShotResult(gunMarkerState, self.__piercingMultiplier, self._avatar)
         if shot_result in self.__colors:
             color = self.__colors[shot_result]
             if self.__cache[markerType] != shot_result and self._parentObj.setGunMarkerColor(markerType, color):
@@ -210,6 +207,8 @@ class ShotResultIndicatorPlugin(plugins.ShotResultIndicatorPlugin):
                 self.__resolver.shotResultHelper.onArmorChanged(data)
 
     def start(self):
+        import BigWorld
+        self._avatar = BigWorld.player()
         super(ShotResultIndicatorPlugin, self).start()
         prebattleCtrl = self.sessionProvider.dynamic.prebattleSetup
         if prebattleCtrl is not None:
@@ -217,6 +216,7 @@ class ShotResultIndicatorPlugin(plugins.ShotResultIndicatorPlugin):
         self.__mapping[CROSSHAIR_VIEW_ID.STRATEGIC] = True
 
     def stop(self):
+        self._avatar = None
         super(ShotResultIndicatorPlugin, self).stop()
         prebattleCtrl = self.sessionProvider.dynamic.prebattleSetup
         if prebattleCtrl is not None:

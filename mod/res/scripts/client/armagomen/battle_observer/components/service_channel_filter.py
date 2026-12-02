@@ -1,6 +1,6 @@
 from armagomen._constants import SERVICE_CHANNEL
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import toggleOverride
+from armagomen.utils.override import toggleOverride
 from chat_shared import SYS_MESSAGE_TYPE
 from helpers import dependency
 from messenger.proto.bw.ServiceChannelManager import ServiceChannelManager
