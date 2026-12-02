@@ -1,12 +1,10 @@
-from __future__ import division
-
-import BigWorld
+from __future__ import absolute_import, division
 
 from aih_constants import SHOT_RESULT
 from armagomen._constants import ARMOR_CALC, GLOBAL
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.interface import IShotResultHelper
-from armagomen.utils.common import overrideMethod
+from armagomen.utils.override import overrideMethod
 from AvatarInputHandler.gun_marker_ctrl import _CrosshairShotResults, computePiercingPowerAtDist
 from constants import SHELL_MECHANICS_TYPE, SHELL_TYPES
 from DestructibleEntity import DestructibleEntity
@@ -14,13 +12,12 @@ from gui.battle_control import avatar_getter
 from gui.Scaleform.daapi.view.battle.shared.crosshair import plugins
 from gui.Scaleform.genConsts.CROSSHAIR_VIEW_ID import CROSSHAIR_VIEW_ID
 from helpers import dependency
+from items.components.component_constants import MODERN_HE_PIERCING_POWER_REDUCTION_FACTOR_FOR_SHIELDS
 from Vehicle import Vehicle
 
 
 class _ShotResult(_CrosshairShotResults):
     UNDEFINED_RESULT = (SHOT_RESULT.UNDEFINED, None)
-    PP_REDUCTION_FACTOR = 3.0
-    DEFAULT_HIT_ANGLE_COS = 1.0
     shotResultHelper = dependency.instance(IShotResultHelper)
 
     @classmethod
@@ -33,9 +30,8 @@ class _ShotResult(_CrosshairShotResults):
         return entity.isDestructibleComponent(componentID) if isinstance(entity, DestructibleEntity) else True
 
     @classmethod
-    def _getShotResult(cls, gunMarker, multiplier):
+    def _getShotResult(cls, gunMarker, multiplier, player):
         collision = gunMarker.collData
-        player = BigWorld.player()
         if player is None or cls._collisionIsBad(collision) or collision.entity.publicInfo['team'] == player.team:
             return cls.UNDEFINED_RESULT
         return cls._result(gunMarker, multiplier, player)
@@ -81,25 +77,23 @@ class _ShotResult(_CrosshairShotResults):
         ricochet = False
 
         for detail in collision_details:
-            if not cls._isDestructibleComponent(entity, detail.compName):
-                continue
+            comp_name = detail.compName
             mat_info = detail.matInfo
-            if not mat_info:
+            if not mat_info or not cls._isDestructibleComponent(entity, comp_name):
                 continue
-            mat_key = (detail.compName, mat_info.kind)
+            mat_key = (comp_name, mat_info.kind)
             if mat_key in ignored_materials:
                 continue
-            hitAngleCos = detail.hitAngleCos if mat_info.useHitAngle else cls.DEFAULT_HIT_ANGLE_COS
-            ricochet = cls._shouldRicochet(shell, hitAngleCos, mat_info)
-            if ricochet:
+            hit_angle_cos = detail.hitAngleCos if mat_info.useHitAngle else 1.0
+            if cls._shouldRicochet(shell, hit_angle_cos, mat_info):
+                ricochet = True
                 break
-            full_armor += cls._computePenetrationArmor(shell, hitAngleCos, mat_info)
+            full_armor += cls._computePenetrationArmor(shell, hit_angle_cos, mat_info)
             if mat_info.vehicleDamageFactor:
                 no_damage = False
                 break
             if mat_info.collideOnceOnly:
                 ignored_materials.add(mat_key)
-
         result, chance = cls._checkShotResult(full_armor, piercing_power, ricochet or no_damage)
         data = (full_armor, piercing_power, shell.caliber, ricochet, no_damage, chance)
         return result, data
@@ -113,27 +107,26 @@ class _ShotResult(_CrosshairShotResults):
         ricochet = False
 
         for detail in collision_details:
-            if not cls._isDestructibleComponent(entity, detail.compName):
-                continue
+            comp_name = detail.compName
             mat_info = detail.matInfo
-            if not mat_info:
+            if not mat_info or not cls._isDestructibleComponent(entity, comp_name):
                 continue
-            mat_key = (detail.compName, mat_info.kind)
+            mat_key = (comp_name, mat_info.kind)
             if mat_key in ignored_materials:
                 continue
-            hitAngleCos = detail.hitAngleCos if mat_info.useHitAngle else cls.DEFAULT_HIT_ANGLE_COS
-            if jet_start_dist > 0:
-                jetDist = detail.dist - jet_start_dist
-                if jetDist > 0:
-                    loss = 1.0 - jetDist * shell.type.piercingPowerLossFactorByDistance
-                    if loss <= 0:
+            hit_angle_cos = detail.hitAngleCos if mat_info.useHitAngle else 1.0
+            if jet_start_dist > 0.0:
+                jet_dist = detail.dist - jet_start_dist
+                if jet_dist > 0.0:
+                    loss = 1.0 - jet_dist * shell.type.piercingPowerLossFactorByDistance
+                    if loss <= 0.0:
                         break
                     piercing_power *= loss
             else:
-                ricochet = cls._shouldRicochet(shell, hitAngleCos, mat_info)
+                ricochet = cls._shouldRicochet(shell, hit_angle_cos, mat_info)
                 if ricochet:
                     break
-            armor = cls._computePenetrationArmor(shell, hitAngleCos, mat_info)
+            armor = cls._computePenetrationArmor(shell, hit_angle_cos, mat_info)
             full_armor += armor
             if mat_info.vehicleDamageFactor:
                 no_damage = False
@@ -151,28 +144,29 @@ class _ShotResult(_CrosshairShotResults):
         full_armor = 0.0
         ignored_materials = set()
         no_damage = True
+        shield_penetration = shell.type.shieldPenetration
 
         for detail in collision_details:
-            if not cls._isDestructibleComponent(entity, detail.compName):
-                continue
+            comp_name = detail.compName
             mat_info = detail.matInfo
-            if not mat_info:
+            if not mat_info or not cls._isDestructibleComponent(entity, comp_name):
                 continue
-            mat_key = (detail.compName, mat_info.kind)
+            mat_key = (comp_name, mat_info.kind)
             if mat_key in ignored_materials:
                 continue
-            hitAngleCos = detail.hitAngleCos if mat_info.useHitAngle else cls.DEFAULT_HIT_ANGLE_COS
-            armor = cls._computePenetrationArmor(shell, hitAngleCos, mat_info)
+            hit_angle_cos = detail.hitAngleCos if mat_info.useHitAngle else 1.0
+            armor = cls._computePenetrationArmor(shell, hit_angle_cos, mat_info)
             full_armor += armor
             if mat_info.vehicleDamageFactor:
                 no_damage = False
                 break
-            if shell.type.shieldPenetration:
-                piercing_power -= armor * cls.PP_REDUCTION_FACTOR
-                if piercing_power <= 0:
+            if shield_penetration:
+                piercing_power -= armor * MODERN_HE_PIERCING_POWER_REDUCTION_FACTOR_FOR_SHIELDS
+                if piercing_power <= 0.0:
                     break
             if mat_info.collideOnceOnly:
                 ignored_materials.add(mat_key)
+
         result, chance = cls._checkShotResult(full_armor, piercing_power, no_damage)
         data = (full_armor, piercing_power, shell.caliber, False, no_damage, chance)
         return result, data
@@ -181,8 +175,7 @@ class _ShotResult(_CrosshairShotResults):
 class _ShotResultAll(_ShotResult):
 
     @classmethod
-    def _getShotResult(cls, gunMarker, multiplier):
-        player = BigWorld.player()
+    def _getShotResult(cls, gunMarker, multiplier, player):
         if player is None or cls._collisionIsBad(gunMarker.collData):
             return cls.UNDEFINED_RESULT
         return cls._result(gunMarker, multiplier, player)
@@ -192,24 +185,28 @@ class ShotResultIndicatorPlugin(plugins.ShotResultIndicatorPlugin):
     settingsLoader = dependency.descriptor(IBOSettingsLoader)
 
     def __init__(self, parentObj):
+        self._avatar = None
+        self.__has_armor_data = False
         super(ShotResultIndicatorPlugin, self).__init__(parentObj)
-        self.__data = None
         self.__resolver = _ShotResultAll if self.settingsLoader.getSetting(ARMOR_CALC.NAME, ARMOR_CALC.ON_ALLY) else _ShotResult
 
     def __onGunMarkerStateChanged(self, markerType, gunMarkerState, supportMarkersInfo):
         if not self.__isEnabled:
             return
-        shot_result, data = self.__resolver._getShotResult(gunMarkerState, self.__piercingMultiplier)
+        shot_result, armor_data = self.__resolver._getShotResult(gunMarkerState, self.__piercingMultiplier, self._avatar)
         if shot_result in self.__colors:
             color = self.__colors[shot_result]
             if self.__cache[markerType] != shot_result and self._parentObj.setGunMarkerColor(markerType, color):
                 self.__cache[markerType] = shot_result
                 self.__resolver.shotResultHelper.onMarkerColorChanged(color)
-            if self.__data != data:
-                self.__data = data
-                self.__resolver.shotResultHelper.onArmorChanged(data)
+            has_data = armor_data is not None
+            if has_data or self.__has_armor_data:
+                self.__has_armor_data = has_data
+                self.__resolver.shotResultHelper.onArmorChanged(armor_data)
 
     def start(self):
+        import BigWorld
+        self._avatar = BigWorld.player()
         super(ShotResultIndicatorPlugin, self).start()
         prebattleCtrl = self.sessionProvider.dynamic.prebattleSetup
         if prebattleCtrl is not None:
@@ -217,6 +214,7 @@ class ShotResultIndicatorPlugin(plugins.ShotResultIndicatorPlugin):
         self.__mapping[CROSSHAIR_VIEW_ID.STRATEGIC] = True
 
     def stop(self):
+        self._avatar = None
         super(ShotResultIndicatorPlugin, self).stop()
         prebattleCtrl = self.sessionProvider.dynamic.prebattleSetup
         if prebattleCtrl is not None:

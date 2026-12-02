@@ -1,14 +1,14 @@
 # coding=utf-8
-import json
-from datetime import datetime, timedelta
+
 from random import choice
 
-from armagomen._constants import API_KEY, getLogo, IMAGE_DIR, URLS
+from armagomen._constants import getLogo, IMAGE_DIR, URLS
 from armagomen._logger import IALogger
 from armagomen.battle_observer.i18n.donate_messages import MESSAGES
 from armagomen.battle_observer.shared.interface import IBOOnline
-from armagomen.utils.async_request import async_url_request
-from armagomen.utils.common import openWebBrowser, overrideMethod
+from armagomen.utils.common import delayedCall, openWebBrowser
+from armagomen.utils.override import overrideMethod
+from datetime import datetime, timedelta
 from gui.clans.clan_cache import g_clanCache
 from gui.shared import event_dispatcher
 from gui.shared.personality import ServicesLocator
@@ -19,10 +19,9 @@ from notification.NotificationPopUpViewer import NotificationPopUpViewer
 from realm import CURRENT_REALM
 from skeletons.gui.app_loader import GuiGlobalSpaceID
 from skeletons.gui.system_messages import ISystemMessages
-from uilogging.core.core_constants import HTTP_OK_STATUS
+from skeletons.gui.web import IWebController
 from wg_async import wg_async
 
-CLAN_ABBREV = "BO-UA"
 CLAN_ID = 500223690
 TIMEOUT = 40
 
@@ -33,34 +32,39 @@ def pushMessage(text):
 
 class ClanInvite(object):
     logger = dependency.descriptor(IALogger)
-    API_URL = "https://api.worldoftanks.eu/wot/clans/info/?application_id={}&clan_id={}&fields=members_count".format(API_KEY, CLAN_ID)
+    _webCtrl = dependency.descriptor(IWebController)
 
     def __init__(self):
-        self.message = ("{0}<p><font color='#ffff66'>"
-                        "Запрошуємо тебе до нашого клану.<br><a href='event:{1}'>[{1}]</a> — "
-                        "отримуй більше бонусів у грі: бустери, камуфляжі та багато іншого."
-                        "<br>Умови вступу: щонайменше 1000 боїв, активність 2–3 рази на тиждень."
-                        "<br>Якщо не заходиш онлайн протягом місяця — тебе буде виключено з клану."
-                        "</font></p>"
-                        )
-        self.show_invite = CURRENT_REALM == "EU" and getClientLanguage() in ("ru", "uk")
-        if self.show_invite:
-            self.checkClanMembers()
+        self.message = (
+            "{logo}<font color='#fafafa'>",
+            "<p><b>Запрошуємо тебе до клану.</b></p>",
+            "<p><a href='event:{tag}'>{name}</a></p>",
+            "<p>Отримуй більше бонусів у грі: бустери, камуфляжі, резерви (за умови наявності та якщо буде кому вмикати) та багато іншого.</p>",
+            "<p>Умови вступу: щонайменше 1000 боїв, активність 2–3 рази на тиждень.</p></font>",
+        )
+        self.show_invite = None
+        self.clan_name = ""
+        self.tag = ""
+        self.showed = False
 
-    @wg_async
-    def checkClanMembers(self):
-        response = yield async_url_request(self.API_URL)
-        if response.responseCode == HTTP_OK_STATUS:
-            response_data = json.loads(response.body)
-            self.show_invite = response_data.get("data", {}).get(str(CLAN_ID), {}).get("members_count", 0) < 99
-            self.logger.logDebug("ClanInvite.checkClanMembers: FINISH request clan data={}", response.body)
-        elif response.responseCode != 304:
-            self.logger.logWarning('ClanInvite.checkClanMembers: response={}', response)
+    def setEnabled(self):
+        if CURRENT_REALM == "EU" and getClientLanguage() in ("ru", "uk") and not g_clanCache.isInClan:
+            clan_info = self._webCtrl.getClanDossier(clanDbID=CLAN_ID).getClanInfo()
+            self.show_invite = clan_info.hasFreePlaces()
+            self.clan_name = clan_info.getClanName()
+            self.tag = clan_info.getTag()
+            self.logger.logDebug("ClanInvite.show_invite: {} - {}", self.show_invite, self.clan_name)
+        else:
+            self.show_invite = False
 
+    @delayedCall(8.0)
     def pushClanInviteMessage(self):
-        if self.show_invite and not g_clanCache.isInClan:
-            pushMessage(self.message.format(getLogo(big=False), CLAN_ABBREV))
-        self.show_invite = False
+        if self.show_invite is None and self._webCtrl.isStarted:
+            self.setEnabled()
+
+        if self.show_invite and not self.showed:
+            pushMessage("\n".join(self.message).format(logo=getLogo(big=False), name=self.clan_name, tag=self.tag))
+            self.showed = True
 
 
 class Donate(object):
@@ -71,6 +75,7 @@ class Donate(object):
     def __init__(self):
         self.__lastMessage = None
         self.pattern = (
+            "{logo}",
             "<p><font color='#ffff29'>{msg}</font></p>",
             "<p>{img} <a href='event:{url}'>DONATE.</a></p>",
             "<p><font color='#fafafa'>{online}</font></p>",
@@ -86,8 +91,8 @@ class Donate(object):
     @wg_async
     def pushDonateMessage(self):
         stats_info = yield self.online.get_stats_by_region()
-        message = getLogo(big=False) + "\n".join(self.pattern).format(
-            msg=self.getRandomMessage(), online=stats_info, url=URLS.DONATE, img=self.MONEY_ICO)
+        message = "\n".join(self.pattern).format(logo=getLogo(big=False), msg=self.getRandomMessage(),
+                                                 online=stats_info, url=URLS.DONATE, img=self.MONEY_ICO)
 
         pushMessage(message)
         self.logger.logInfo("A donation message has been sent to the user. Repeated in {} minutes.", TIMEOUT)
@@ -128,6 +133,6 @@ def fini():
 def clickAction(base, view, typeID, entityID, action):
     if action in URLS:
         return openWebBrowser(action)
-    if action == CLAN_ABBREV:
+    elif action in listener.clan_invite.tag:
         return event_dispatcher.showClanProfileWindow(CLAN_ID, action)
     return base(view, typeID, entityID, action)

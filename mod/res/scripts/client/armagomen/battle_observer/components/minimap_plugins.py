@@ -3,7 +3,8 @@ from math import degrees
 from armagomen._logger import IALogger
 from armagomen._constants import GLOBAL, MINIMAP
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import IS_XVM_INSTALLED, overrideMethod, toggleOverride
+from armagomen.utils.common import IS_XVM_INSTALLED
+from armagomen.utils.override import overrideMethod, toggleOverride
 from constants import ARENA_GUI_TYPE, VISIBILITY
 from gui.Scaleform.daapi.view.battle.shared.minimap import plugins
 from gui.Scaleform.daapi.view.battle.shared.minimap.component import MinimapComponent

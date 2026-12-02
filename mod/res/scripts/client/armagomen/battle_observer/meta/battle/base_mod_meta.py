@@ -1,6 +1,8 @@
+from __future__ import absolute_import
+
 from account_helpers.settings_core.settings_constants import GRAPHICS
-from armagomen._logger import IALogger
 from armagomen._constants import COLORED_ICONS
+from armagomen._logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from constants import ARENA_BONUS_TYPE
 from gui.Scaleform.framework.entities.BaseDAAPIComponent import BaseDAAPIComponent

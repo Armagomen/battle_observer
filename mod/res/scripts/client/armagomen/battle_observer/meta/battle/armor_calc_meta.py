@@ -1,5 +1,5 @@
 from armagomen.battle_observer.meta.battle.base_mod_meta import BaseModMeta
-
+from armagomen._constants import GLOBAL
 
 class ArmorCalcMeta(BaseModMeta):
 
@@ -11,7 +11,7 @@ class ArmorCalcMeta(BaseModMeta):
             self.flashObject.as_armorCalc(text)
 
     def as_clearMessage(self):
-        self.as_armorCalcS("")
+        self.as_armorCalcS(GLOBAL.EMPTY_LINE)
 
     def as_updateColor(self, color):
         if self._isDAAPIInited():

@@ -1,5 +1,5 @@
 from armagomen.battle_observer.meta.battle.debug_panel_meta import DebugPanelMeta
-from armagomen.utils.common import toggleOverride
+from armagomen.utils.override import toggleOverride
 from gui.Scaleform.daapi.view.battle.shared.debug_panel import DebugPanel
 
 

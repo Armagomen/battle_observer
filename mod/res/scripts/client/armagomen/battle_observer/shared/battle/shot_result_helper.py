@@ -63,7 +63,7 @@ class ShotResultHelper(IShotResultHelper):
                     continue
                 skill_kpi = tankmen.getSkillsConfig().getSkill(skill_name).kpi
                 for kpi in skill_kpi:
-                    delta = real_skill_level * round((kpi.value - 1.0) * 0.01, 4)
+                    delta = real_skill_level * round((kpi.value - 1.0) * 0.01, 3)
                     if kpi.isPositive:
                         self.__pp_min_multiplier += delta
                     else:

@@ -2,7 +2,7 @@
 
 from armagomen._constants import ANOTHER, GLOBAL, MAIN
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import overrideMethod
+from armagomen.utils.override import overrideMethod
 from gui.battle_control.arena_info.arena_vos import VehicleArenaInfoVO
 from helpers import dependency, getClientLanguage
 

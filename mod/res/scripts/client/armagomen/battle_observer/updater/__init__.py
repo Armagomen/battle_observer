@@ -13,7 +13,6 @@ from armagomen.battle_observer.i18n.updater import LOCALIZED_BY_LANG
 from armagomen.utils.async_request import async_url_request
 from armagomen.utils.common import GAME_VERSION, getObserverCachePath, getUpdatePath, joinAndNormalizePath, MODS_DIR, VERSIONED_MODS_DIR
 from armagomen.utils.dialogs import UpdaterDialogs
-from BattleReplay import isLoading, isPlaying
 from datetime import datetime, timedelta
 from gui.Scaleform.Waiting import Waiting
 from gui.shared.personality import ServicesLocator
@@ -66,10 +65,6 @@ class IBOUpdater(object):
 class Updater(IBOUpdater):
     logger = dependency.descriptor(IALogger)
 
-    @property
-    def isReplay(self):
-        return isLoading() or isPlaying()
-
     def __init__(self, modVersion):
         super(Updater, self).__init__()
         self.logger.logInfo('Initializing Updater')
@@ -80,14 +75,10 @@ class Updater(IBOUpdater):
         self.version = modVersion
         self.gitMessage = ""
         self.__finished = False
-        if not self.isReplay:
-            ServicesLocator.appLoader.onGUISpaceEntered += self.onGUISpaceEntered
-        else:
-            self.check()
+        ServicesLocator.appLoader.onGUISpaceEntered += self.onGUISpaceEntered
 
-    def setWaitingState(self, targetState):
-        if self.isReplay:
-            return
+    @staticmethod
+    def setWaitingState(targetState):
         if targetState != Waiting.isOpened(WAITING_UPDATE):
             if targetState:
                 Waiting.show(WAITING_UPDATE)
@@ -115,8 +106,6 @@ class Updater(IBOUpdater):
         download_and_write(url, path, success, failure)
 
     def showUpdateFinishedDialog(self, version):
-        if self.isReplay:
-            return
         self.dialogs.showUpdateFinished(LOCALIZED_BY_LANG['titleOK'], LOCALIZED_BY_LANG['messageOK'].format(version) + self.gitMessage,
                                         self.isLobby)
 
@@ -136,12 +125,10 @@ class Updater(IBOUpdater):
     def downloadError(self, url):
         message = LOG_MESSAGES.FAILED.format(url)
         self.logger.logError(message)
-        if not self.isReplay:
-            self.dialogs.showUpdateError(message, self.isLobby)
+        self.dialogs.showUpdateError(message, self.isLobby)
 
     def fini(self):
-        if not self.isReplay:
-            ServicesLocator.appLoader.onGUISpaceEntered -= self.onGUISpaceEntered
+        ServicesLocator.appLoader.onGUISpaceEntered -= self.onGUISpaceEntered
 
         cleanup_exe = os.path.join(getObserverCachePath(), "cleanup_launcher.exe")
         if os.path.isfile(cleanup_exe):
@@ -177,10 +164,7 @@ class Updater(IBOUpdater):
         new_version = response_data.get('tag_name', self.version)
         if tupleVersion(self.version) < tupleVersion(new_version):
             self.logger.logInfo(LOG_MESSAGES.NEW_VERSION, new_version)
-            if not self.isReplay:
-                self.showUpdateDialog(new_version)
-            else:
-                self.startDownloadingUpdate(new_version)
+            self.showUpdateDialog(new_version)
         else:
             self.logger.logInfo(LOG_MESSAGES.UPDATE_CHECKED)
 

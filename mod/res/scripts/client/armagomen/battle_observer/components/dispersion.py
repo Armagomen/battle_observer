@@ -4,7 +4,7 @@ import aih_constants
 from account_helpers.settings_core.settings_constants import GAME
 from armagomen._constants import DISPERSION, GLOBAL
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import toggleOverride
+from armagomen.utils.override import toggleOverride
 from AvatarInputHandler import gun_marker_ctrl
 from BattleReplay import g_replayCtrl
 from gui.battle_control.controllers.crosshair_proxy import CrosshairDataProxy

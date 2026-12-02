@@ -1,6 +1,6 @@
 from armagomen._constants import ANOTHER, MAIN
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import overrideMethod
+from armagomen.utils.override import overrideMethod
 from gui.battle_control.arena_info.arena_vos import VehicleTypeInfoVO
 from helpers import dependency
 from messenger.proto.shared_find_criteria import FriendsFindCriteria

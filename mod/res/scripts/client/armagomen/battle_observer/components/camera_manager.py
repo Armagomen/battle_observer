@@ -6,7 +6,8 @@ from aih_constants import CTRL_MODE_NAME
 from armagomen._constants import ARCADE, EFFECTS, GLOBAL, SNIPER, STRATEGIC
 from armagomen._logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import addCallback, MinMax, ResMgr, toggleOverride
+from armagomen.utils.common import addCallback, MinMax, ResMgr
+from armagomen.utils.override import toggleOverride
 from AvatarInputHandler.control_modes import PostMortemControlMode
 from AvatarInputHandler.DynamicCameras.SniperCamera import SniperCamera
 from gui.battle_control.avatar_getter import getInputHandler

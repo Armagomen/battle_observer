@@ -1,8 +1,9 @@
-from armagomen._logger import IALogger
 from armagomen._constants import DISPERSION_TIMER, POSTMORTEM_MODES
+from armagomen._logger import IALogger
 from armagomen.battle_observer.meta.battle.dispersion_timer_meta import DispersionTimerMeta
-from armagomen.utils.common import cancelOverride, overrideMethod, percentToColor
-from Avatar import PlayerAvatar
+from armagomen.utils.common import percentToColor
+from armagomen.utils.override import toggleOverride
+
 from constants import ARENA_PERIOD
 from gui.battle_control.avatar_getter import getInputHandler
 from helpers import dependency
@@ -36,7 +37,7 @@ class DispersionTimer(DispersionTimerMeta):
             handler = getInputHandler()
             if handler is not None and hasattr(handler, "onCameraChanged"):
                 handler.onCameraChanged += self.onCameraChanged
-            overrideMethod(PlayerAvatar, "getOwnVehicleShotDispersionAngle")(self.getDispersionAngle)
+            self.toggleOverride(True)
             arena = self._arenaVisitor.getArenaSubscription()
             if arena is not None:
                 self.period = arena.period
@@ -52,8 +53,12 @@ class DispersionTimer(DispersionTimerMeta):
             handler = getInputHandler()
             if handler is not None and hasattr(handler, "onCameraChanged"):
                 handler.onCameraChanged -= self.onCameraChanged
-            cancelOverride(PlayerAvatar, "getOwnVehicleShotDispersionAngle", "getDispersionAngle")
+            self.toggleOverride(False)
         super(DispersionTimer, self)._dispose()
+
+    def toggleOverride(self, enable):
+        from Avatar import PlayerAvatar
+        toggleOverride(PlayerAvatar, "getOwnVehicleShotDispersionAngle", self.getDispersionAngle, enable)
 
     def toggleVisible(self):
         self.as_setComponentVisible(self.period == ARENA_PERIOD.BATTLE and self.is_alive)
