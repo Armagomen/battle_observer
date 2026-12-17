@@ -21,9 +21,9 @@
 			super.onPopulate();
 			if (this.notInitialized())
 			{
-				this.settings = this.getSettings().battle;
-				var x:Number = this.settings.x < 0 ? App.appWidth + this.settings.x : this.settings.x;
-				var y:Number = this.settings.y < 0 ? App.appHeight + this.settings.y : this.settings.y;
+				this.settings = this.getSettings();
+				var x:Number = this.settings.inBattleX < 0 ? App.appWidth + this.settings.inBattleX : this.settings.inBattleX;
+				var y:Number = this.settings.inBattleY < 0 ? App.appHeight + this.settings.inBattleY : this.settings.inBattleY;
 				this.dateTime = new TextExt(x, y, Constants.largeText, TextFieldAutoSize.LEFT, this);
 			}
 		}
@@ -45,8 +45,8 @@
 		
 		override public function onResizeHandle(event:Event):void
 		{
-			this.dateTime.x = this.settings.x < 0 ? App.appWidth + this.settings.x : this.settings.x;
-			this.dateTime.y = this.settings.y < 0 ? App.appHeight + this.settings.y : this.settings.y;
+			this.dateTime.x = this.settings.inBattleX < 0 ? App.appWidth + this.settings.inBattleX : this.settings.inBattleX;
+			this.dateTime.y = this.settings.inBattleY < 0 ? App.appHeight + this.settings.inBattleY : this.settings.inBattleY;
 		}
 	}
 

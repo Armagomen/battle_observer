@@ -57,11 +57,23 @@ class StatisticsDataLoader(IStatisticsDataLoader):
 
     def __onInfoResponse(self, response, DBIDs):
         if response.responseCode == HTTP_OK_STATUS:
-            response_data = json.loads(response.body).get("data", {})
+            try:
+                body = json.loads(response.body)
+            except (TypeError, ValueError):
+                body = {}
+            response_data = body.get("data", {})
             if not response_data:
+                self.delayedLoad(response.responseCode, self.requestInfo, DBIDs)
                 return
             for k, v in response_data.iteritems():
-                self.__cached_players[k].update(v["statistics"]["random"])
+                if not isinstance(v, dict):
+                    continue
+                statistics = v.get("statistics")
+                if not isinstance(statistics, dict):
+                    continue
+                random_stats = statistics.get("random")
+                if isinstance(random_stats, dict) and random_stats:
+                    self.__cached_players[k].update(random_stats)
             self.logger.logDebug("StatisticsDataLoader/__onInfoResponse: FINISH request INFO data={}", response_data)
             self.requestWTR(DBIDs)
         else:
@@ -69,10 +81,17 @@ class StatisticsDataLoader(IStatisticsDataLoader):
 
     def __onWTRResponse(self, response, DBIDs):
         if response.responseCode == HTTP_OK_STATUS:
-            response_data = json.loads(response.body).get("data", {})
+            try:
+                body = json.loads(response.body)
+            except (TypeError, ValueError):
+                body = {}
+            response_data = body.get("data", {})
             if not response_data:
+                self.delayedLoad(response.responseCode, self.requestInfo, DBIDs)
                 return
             for k, v in response_data.iteritems():
+                if not isinstance(v, dict):
+                    continue
                 self.__cached_players[k].update(v)
             self.logger.logDebug("StatisticsDataLoader/__onWTRResponse: FINISH request WTR data={}", response_data)
             self.onResponse(DBIDs)

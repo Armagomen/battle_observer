@@ -1,31 +1,5 @@
 # coding=utf-8
 
-timeFormat_tooltip = "<br>".join((
-    "Format – Znaczenie",
-    "%a – Skrócona nazwa dnia tygodnia",
-    "%A – Pełna nazwa dnia tygodnia",
-    "%b – Skrócona nazwa miesiąca",
-    "%B – Pełna nazwa miesiąca",
-    "%c – Data i godzina",
-    "%d – Dzień miesiąca [01,31]",
-    "%H – Godzina (24-godz.) [00,23]",
-    "%I – Godzina (12-godz.) [01,12]",
-    "%j – Dzień roku [001,366]",
-    "%m – Numer miesiąca [01,12]",
-    "%M – Minuty [00,59]",
-    "%p – Przed/po południu (12-godz.)",
-    "%S – Sekundy [00,61]",
-    "%U – Numer tygodnia (niedziela jako pierwszy dzień) [00,53]",
-    "%w – Numer dnia tygodnia [0(niedziela),6]",
-    "%W – Numer tygodnia (poniedziałek jako pierwszy dzień) [00,53]",
-    "%x – Data w formacie lokalnym systemu",
-    "%X – Godzina w formacie lokalnym systemu",
-    "%y – Rok bez stulecia [00,99]",
-    "%Y – Rok ze stuleciem",
-    "%Z – Nazwa strefy czasowej (pusta, jeśli brak)",
-    "%% – Znak '%'"
-))
-
 localization = {
     "configSelect": {
         "header": "Opcje konfiguracji",
@@ -138,14 +112,11 @@ localization = {
     },
     "clock": {
         "header": "Zegar w garażu i bitwie",
-        "battle*enabled": "Zegar w bitwie",
-        "battle*format": "Format zegara w bitwie",
-        "battle*format_tooltip": timeFormat_tooltip,
-        "battle*x": "Pozycja pozioma zegara (bitwa)",
-        "battle*y": "Pozycja pionowa zegara (bitwa)",
-        "hangar*enabled": "Zegar w garażu",
-        "hangar*format": "Format zegara w garażu",
-        "hangar*format_tooltip": timeFormat_tooltip,
+        "inBattleEnabled": "Zegar w bitwie",
+        "inBattleX": "Pozycja pozioma zegara (bitwa)",
+        "inBattleY": "Pozycja pionowa zegara (bitwa)",
+        "inLobbyEnabled": "Zegar w garażu",
+        "format": "Format zegara",
     },
     "hp_bars": {
         "header": "Panel wytrzymałości drużyn",

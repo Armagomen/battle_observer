@@ -380,3 +380,14 @@ class TimeInterval(_TimeInterval):
     def interval(self, value):
         self.__interval = value
         self.restart()
+
+
+from time import localtime, strftime
+
+
+def unicodeTime(ts):
+    now = localtime()
+    time_string = strftime(ts, now)
+    if "%p" in ts and not time_string.upper().endswith(("AM", "PM")):
+        time_string = time_string.rstrip() + (" PM" if now.tm_hour >= 12 else " AM")
+    return unicode(time_string, ENCODING_LOCALE, ENCODING_ERRORS)

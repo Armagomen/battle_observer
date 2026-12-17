@@ -119,7 +119,7 @@ class ViewSettingsAS(IViewSettings):
 
     def isClockEnabled(self):
         clock = self.settingsLoader.settings.clock
-        return clock[GLOBAL.ENABLED] and clock[CLOCK.IN_BATTLE][GLOBAL.ENABLED] and not self.isLastStand()
+        return clock[GLOBAL.ENABLED] and clock[CLOCK.IN_BATTLE_ENABLED] and not self.isLastStand()
 
     def isArmorCalculatorUIEnabled(self):
         if self.settingsLoader.settings.armor_calculator[GLOBAL.ENABLED]:

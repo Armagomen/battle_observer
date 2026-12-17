@@ -1,13 +1,10 @@
-from time import strftime
-
-from armagomen._constants import CLOCK
+from armagomen._constants import CLOCK, CLOCK_STYLES
 from armagomen.battle_observer.meta.battle.date_times_meta import DateTimesMeta
-from armagomen.utils.common import ENCODING_ERRORS, ENCODING_LOCALE
+from armagomen.utils.common import unicodeTime
 from gui.battle_control.controllers.period_ctrl import IAbstractPeriodView
 
 
 class DateTimes(DateTimesMeta, IAbstractPeriodView):
 
     def setTotalTime(self, totalTime):
-        time_string = strftime(self.settings[CLOCK.IN_BATTLE][CLOCK.FORMAT])
-        self.as_setDateTimeS(unicode(time_string, ENCODING_LOCALE, ENCODING_ERRORS))
+        self.as_setDateTimeS(unicodeTime(self.settings[CLOCK.FORMAT]))

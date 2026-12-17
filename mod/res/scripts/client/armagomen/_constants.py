@@ -102,9 +102,29 @@ HP_BARS = namedtuple("HP_BARS", ("NAME", "STYLE", "ALIVE", "STYLES"))(
     "hp_bars", "style", "showAliveCount", namedtuple("HpStyles", ("normal", "league", "league_big", "minimal"))
     ("normal", "league", "league_big", "minimal"))
 
-CLOCK = namedtuple("CLOCK", (
-    "NAME", "IN_BATTLE", "IN_LOBBY", "FORMAT", "UPDATE_INTERVAL", "DEFAULT_FORMAT"))(
-    "clock", "battle", "hangar", "format", 1.0, "%d %b %Y - %H:%M:%S")
+CLOCK_STYLES = (
+    "%d %b %Y - %H:%M:%S",  # 18 Dec 2026 - 16:29:00
+    "%H:%M:%S",  # 16:29:00
+    "%H:%M",  # 16:29
+    "%I:%M:%S %p",  # 04:29:00 PM
+    "%I:%M %p",  # 04:29 PM
+    "%a, %H:%M",  # Fri, 16:29
+    "%A - %d %B - %H:%M",  # Friday - 18 December - 16:29
+    "%d.%m - %H:%M:%S",  # 18.12 - 16:29:00
+    "%d.%m.%Y %H:%M",  # 18.12.2026 16:29
+    "%d.%m.%Y %H:%M:%S",  # 18.12.2026 16:29:00
+    "%Y-%m-%d %H:%M:%S",  # 2026-12-18 16:29:00
+    "%d %b %H:%M",  # 18 Dec 16:29
+    "%a, %d %b %H:%M",  # Fri, 18 Dec 16:29
+    "%A, %H:%M",  # Friday, 16:29
+    "%I:%M:%S %p (%a)",  # 04:29:00 PM (Fri)
+    "%H:%M | %d.%m",  # 16:29 | 18.12
+    "%d/%m/%Y %H:%M",  # 18/12/2026 16:29
+)
+
+CLOCK = namedtuple("CLOCK", ("NAME", "FORMAT", "UPDATE_INTERVAL", "IN_LOBBY_ENABLED", "IN_BATTLE_ENABLED", "IN_BATTLE_X", "IN_BATTLE_Y"))(
+    "clock", "format", 1.0, "inLobbyEnabled", "inBattleEnabled", "inBattleX", "inBattleY"
+)
 
 __Sniper = namedtuple("SNIPER", (
     "NAME", "DYN_ZOOM", "ZOOM_STEPS", "STEPS", "ZOOM_EXPOSURE", "DEFAULT_STEPS",
@@ -314,8 +334,7 @@ class CONFIG_INTERFACE:
             MINIMAP.DEATH_PERMANENT: (MINIMAP.SHOW_NAMES,)
         },
         CLOCK.NAME: {
-            'hangar*enabled': ('hangar*format', 'hangar*x', 'hangar*y'),
-            'battle*enabled': ('battle*format', 'battle*x', 'battle*y')
+            CLOCK.IN_BATTLE_ENABLED: (CLOCK.IN_BATTLE_X, CLOCK.IN_BATTLE_Y)
         },
         SIXTH_SENSE.NAME: {
             SIXTH_SENSE.TIMER_GRAPHICS: (SIXTH_SENSE.TIMER_GRAPHICS_COLOR, SIXTH_SENSE.TIMER_GRAPHICS_RADIUS)

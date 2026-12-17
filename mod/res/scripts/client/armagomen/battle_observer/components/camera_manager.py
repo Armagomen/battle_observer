@@ -1,3 +1,5 @@
+from __future__ import division
+
 import BigWorld
 
 import TriggersManager
@@ -294,7 +296,7 @@ class Sniper(CameraSettings):
         distance = BigWorld.player().position.distTo(targetPos)
         saveZoom = distance < self.MAX_DIST
         if saveZoom:
-            target = round(distance / self.config[SNIPER.DYN_ZOOM_SENSITIVITY])
+            target = distance / self.config[SNIPER.DYN_ZOOM_SENSITIVITY]
             camera._cfg[self.ZOOM] = min(camera._cfg[self.ZOOMS], key=lambda value: abs(value - target))
         return base(camera, targetPos, saveZoom)
 

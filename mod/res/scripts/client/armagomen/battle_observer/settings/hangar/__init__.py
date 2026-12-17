@@ -1,19 +1,24 @@
 import copy
 from math import ceil
 
-from armagomen._constants import (ANOTHER, ARCADE, COLORED_ICONS, CONFIG_INTERFACE, DAMAGE_LOG, DEBUG_PANEL, DISPERSION, GLOBAL, HP_BARS,
-                                  MAIN, MINIMAP, MOD_NAME, PANELS, SIXTH_SENSE, SNIPER, STATISTICS, STRATEGIC, URLS)
+from armagomen._constants import (ANOTHER, ARCADE, CLOCK, CLOCK_STYLES, COLORED_ICONS, CONFIG_INTERFACE, DAMAGE_LOG, DEBUG_PANEL,
+                                  DISPERSION, GLOBAL, HP_BARS, MAIN, MINIMAP, MOD_NAME, PANELS, SIXTH_SENSE, SNIPER, STATISTICS, STRATEGIC,
+                                  URLS)
 from armagomen._logger import IALogger
 from armagomen.battle_observer.i18n.hangar_settings import localization, LOCKED_MESSAGE
-from armagomen.battle_observer.settings.hangar.settings_helper import convertDict, getCollectionIndex, makeTooltip, unpackDictPath
+from armagomen.battle_observer.settings.hangar.settings_helper import C_INTERFACE_SPLITTER, convertDict, getCollectionIndex, makeTooltip, \
+    unpackDictPath
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import (delayedCall, encodeData, IS_XVM_INSTALLED, openWebBrowser, printDebuginfo, safe_index, SIXTH_SENSE_LIST,
-                                    SIXTH_SENSE_PATH)
+from armagomen.utils.common import (delayedCall, encodeData, ENCODING_ERRORS, ENCODING_LOCALE, IS_XVM_INSTALLED, openWebBrowser,
+                                    printDebuginfo, safe_index,
+                                    SIXTH_SENSE_LIST,
+                                    SIXTH_SENSE_PATH, unicodeTime)
 from debug_utils import LOG_CURRENT_EXCEPTION
 from helpers import dependency
 from Keys import KEY_LALT, KEY_RALT
+from time import strftime
 
-settingsVersion = 44
+settingsVersion = 45
 LOCKED_BLOCKS = {STATISTICS.NAME, PANELS.NAME, MINIMAP.NAME, COLORED_ICONS.NAME}
 
 
@@ -25,7 +30,8 @@ class CreateElement(object):
             (HP_BARS.NAME, HP_BARS.STYLE): (HP_BARS.STYLES, self.createBarStyleDropDown),
             (DEBUG_PANEL.NAME, DEBUG_PANEL.STYLE): (DEBUG_PANEL.STYLES, self.createDebugStyleDropDown),
             (SIXTH_SENSE.NAME, SIXTH_SENSE.ICON_NAME): (SIXTH_SENSE_LIST, self.createSixthSenseDropDown),
-            (STATISTICS.NAME, STATISTICS.DEFAULT): (STATISTICS.VALUES, self.createDropDown)
+            (STATISTICS.NAME, STATISTICS.DEFAULT): (STATISTICS.VALUES, self.createDropDown),
+            (CLOCK.NAME, CLOCK.FORMAT): (CLOCK_STYLES, self.createClockDropdown),
         }
 
     @staticmethod
@@ -66,6 +72,12 @@ class CreateElement(object):
         result = self.createControl(blockID, varName, value, cType='Dropdown')
         if result is not None:
             result.update({'options': [{'label': x} for x in values]})
+        return result
+
+    def createClockDropdown(self, blockID, varName, values, value):
+        result = self.createControl(blockID, varName, value, cType='Dropdown')
+        if result is not None:
+            result.update({'options': [{'label': unicodeTime(x)} for x in values], GLOBAL.WIDTH: 190})
         return result
 
     def createSixthSenseDropDown(self, blockID, varName, icons, icon):

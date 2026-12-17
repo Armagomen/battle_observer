@@ -1,14 +1,12 @@
-from armagomen._constants import CLOCK, GLOBAL, LOBBY_ALIASES
+from armagomen._constants import CLOCK, CLOCK_STYLES, GLOBAL, LOBBY_ALIASES
 from armagomen._logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import ENCODING_ERRORS, ENCODING_LOCALE
+from armagomen.utils.common import TimeInterval, unicodeTime
 from frameworks.wulf import ViewModel
 from gui.impl.gen import R
 from gui.impl.pub.view_component import ViewComponent
-from gui.shared.utils.TimeInterval import TimeInterval
 from helpers import dependency
 from openwg_gameface import gf_mod_inject
-from time import strftime
 
 
 class ClockModel(ViewModel):
@@ -45,8 +43,8 @@ class DateTimesView(ViewComponent[ClockModel]):
         super(DateTimesView, self).__init__(layoutID=self.viewLayoutID(), model=ClockModel)
         self.__enabled = False
         self.__hangarEnabled = False
-        self.__clockFormat = CLOCK.DEFAULT_FORMAT
-        self._timeInterval = TimeInterval(1.0, self, 'updateTime')
+        self.__clockFormat = CLOCK_STYLES[0]
+        self._timeInterval = TimeInterval(CLOCK.UPDATE_INTERVAL, self, 'updateTime')
 
     @property
     def viewModel(self):
@@ -63,8 +61,7 @@ class DateTimesView(ViewComponent[ClockModel]):
         super(DateTimesView, self)._finalize()
 
     def updateTime(self):
-        time = "<span>{}</span>".format(strftime(self.__clockFormat))
-        self.viewModel.setContent(unicode(time, ENCODING_LOCALE, ENCODING_ERRORS))
+        self.viewModel.setContent(u"<span>{}</span>".format(unicodeTime(self.__clockFormat)))
 
     def toggleInterval(self, enabled):
         if self._timeInterval.isStarted() and enabled:
@@ -72,16 +69,11 @@ class DateTimesView(ViewComponent[ClockModel]):
         self._timeInterval.stop()
         self.viewModel.setContent(GLOBAL.EMPTY_LINE)
         if enabled:
-            self.updateTime()
             self._timeInterval.start()
 
     def onModSettingsChanged(self, name, data):
         if name == CLOCK.NAME:
-            in_lobby = data.get(CLOCK.IN_LOBBY)
             self.__enabled = data.get(GLOBAL.ENABLED, self.__enabled)
-            if in_lobby and self.__enabled:
-                u_format = in_lobby.get(CLOCK.FORMAT, self.__clockFormat)
-                if not u_format.lower().startswith("tab"):
-                    self.__clockFormat = u_format
-                self.__hangarEnabled = in_lobby.get(GLOBAL.ENABLED, self.__hangarEnabled)
+            self.__hangarEnabled = data.get(CLOCK.IN_LOBBY_ENABLED, self.__hangarEnabled)
+            self.__clockFormat = data.get(CLOCK.FORMAT, self.__clockFormat)
             self.toggleInterval(self.__enabled and self.__hangarEnabled)

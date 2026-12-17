@@ -1,8 +1,8 @@
 import Keys
-from armagomen._constants import (ARCADE, ARMOR_CALC, AVG_EFFICIENCY_HANGAR, BATTLE_TIMER, CLOCK, COLORS, CREW, DAMAGE_LOG, DEBUG_PANEL,
-                                  DISPERSION, DISPERSION_TIMER, EFFECTS, EX_LOGS_ICONS, FLIGHT_TIME, GLOBAL, HANGAR_HEADER, HP_BARS,
-                                  IMAGE_DIR, LOGS_ICONS, MAIN, MINIMAP, PANELS, SERVICE_CHANNEL, SIXTH_SENSE, SNIPER, STATISTICS, STRATEGIC,
-                                  TEAM_BASES, COLORED_ICONS, MAIN_GUN)
+from armagomen._constants import (ARCADE, ARMOR_CALC, AVG_EFFICIENCY_HANGAR, BATTLE_TIMER, CLOCK, CLOCK_STYLES, COLORED_ICONS, COLORS, CREW,
+                                  DAMAGE_LOG, DEBUG_PANEL, DISPERSION, DISPERSION_TIMER, EFFECTS, EX_LOGS_ICONS, FLIGHT_TIME, GLOBAL,
+                                  HANGAR_HEADER, HP_BARS, IMAGE_DIR, LOGS_ICONS, MAIN, MAIN_GUN, MINIMAP, PANELS, SERVICE_CHANNEL,
+                                  SIXTH_SENSE, SNIPER, STATISTICS, STRATEGIC, TEAM_BASES)
 from constants import ATTACK_REASON
 from gui.shared.gui_items.Vehicle import VEHICLE_CLASS_NAME
 
@@ -53,19 +53,28 @@ class SettingsData(object):
             AVG_EFFICIENCY_HANGAR.WIN_RATE: True
         }
 
+        # self.clock = {
+        #     GLOBAL.ENABLED: False,
+        #     CLOCK.FORMAT: CLOCK_STYLES[0],
+        #     CLOCK.IN_LOBBY: {
+        #         GLOBAL.ENABLED: False,
+        #     },
+        #     CLOCK.IN_BATTLE: {
+        #         GLOBAL.ENABLED: False,
+        #         GLOBAL.X: -270,
+        #         GLOBAL.Y: 0
+        #     }
+        # }
+
         self.clock = {
             GLOBAL.ENABLED: False,
-            CLOCK.IN_LOBBY: {
-                GLOBAL.ENABLED: False,
-                CLOCK.FORMAT: CLOCK.DEFAULT_FORMAT
-            },
-            CLOCK.IN_BATTLE: {
-                GLOBAL.ENABLED: False,
-                CLOCK.FORMAT: CLOCK.DEFAULT_FORMAT,
-                GLOBAL.X: -270,
-                GLOBAL.Y: 0
-            }
+            CLOCK.FORMAT: CLOCK_STYLES[0],
+            CLOCK.IN_LOBBY_ENABLED: False,
+            CLOCK.IN_BATTLE_ENABLED: False,
+            CLOCK.IN_BATTLE_X: -270,
+            CLOCK.IN_BATTLE_Y: 0,
         }
+
 
         self.sixth_sense = {
             GLOBAL.ENABLED: False,

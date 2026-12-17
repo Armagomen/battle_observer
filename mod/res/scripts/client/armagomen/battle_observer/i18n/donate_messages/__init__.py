@@ -1,31 +1,44 @@
 # coding=utf-8
 from helpers import getClientLanguage
 
-language = getClientLanguage()
+language = getClientLanguage().lower()
 
-MESSAGES = {
+__translate = {
     "uk": (
-        "Привіт, друзі! Якщо вам подобається наш контент, будь ласка, розгляньте можливість підтримати нас. Ваші донати допомагають нам створювати ще більше цікавого матеріалу!",
-        "Вітаємо, команда! Наш проект зростає завдяки вам. Якщо ви хочете підтримати нас, перейдіть за посиланням в описі. Кожен донат важливий!",
-        "Друзі, дякуємо вам за те, що залишаєтеся з нами! Якщо ви хочете допомогти розвитку нашого проекту, підтримайте донатом. Ваша підтримка цінна для нас!"
+        "Зайшов контент? Підтримай проєкт донатом.",
+        "Ростемо завдяки вам. Кожен донат пришвидшує нові випуски.",
+        "Дякуємо, що ви з нами. Ваша підтримка - паливо для розвитку.",
+        "Хочеш більше такого контенту? Будемо вдячні за підтримку.",
+        "Створюємо якісний продукт для вас. Підтримайте наш розвиток."
     ),
     "ru": (
-        "Привет, друзья! Если вам нравится наш контент, пожалуйста, рассмотрите возможность поддержать нас. Ваши донаты помогают нам создавать ещё больше интересного материала!",
-        "Приветствуем, команда! Наш проект растёт благодаря вам. Если вы хотите поддержать нас, перейдите по ссылке в описании. Каждый донат важен!",
-        "Друзья, спасибо вам за то, что остаётесь с нами! Если вы хотите помочь развитию нашего проекта, нажмите на ссылку. Ваша поддержка ценна для нас!"
+        "Зашел контент? Поддержи проект донатом.",
+        "Растем благодаря вам. Каждый донат ускоряет новые выпуски.",
+        "Спасибо, что вы с нами. Ваша поддержка - топливо для развития.",
+        "Хочешь больше такого контента? Будем благодарны за поддержку.",
+        "Создаем качественный продукт для вас. Поддержите наше развитие."
     ),
     "pl": (
-        "Cześć, przyjaciele! Jeśli podoba się Wam nasza treść, rozważcie wsparcie projektu. Wasze donacje pomagają nam tworzyć jeszcze więcej ciekawych materiałów!",
-        "Witamy, ekipo! Nasz projekt rozwija się dzięki Wam. Jeśli chcecie nas wesprzeć, kliknijcie w link w opisie. Każda darowizna ma znaczenie!",
-        "Dziękujemy, że jesteście z nami! Aby pomóc w rozwoju projektu, kliknijcie link – Wasze wsparcie jest dla nas bardzo ważne!"
+        "Podoba się? Wesprzyj projekt donacją.",
+        "Rośniemy dzięki Wam. Każde wsparcie przyspiesza nowe materiały.",
+        "Dzięki, że jesteście. Wasze wsparcie to paliwo do rozwoju.",
+        "Chcesz więcej takich treści? Będziemy wdzięczni za wsparcie.",
+        "Tworzymy dla Was. Pomóż nam dalej rozwijać ten projekt."
     ),
     "de": (
-        "Hallo Freunde! Wenn euch unsere Inhalte gefallen, erwägt bitte eine Unterstützung. Eure Spenden helfen uns, noch mehr spannende Beiträge zu erstellen!",
-        "Willkommen, Team! Unser Projekt wächst dank euch. Wenn ihr uns unterstützen möchtet, klickt auf den Link in der Beschreibung. Jede Spende zählt!",
-        "Danke, dass ihr dabei seid! Wenn ihr die Weiterentwicklung unseres Projekts fördern wollt, klickt auf den Link. Eure Unterstützung ist uns wichtig!"
+        "Gefällt dir der Content? Unterstütze das Projekt mit einer Spende.",
+        "Wir wachsen dank euch. Jeder Support bringt neue Inhalte schneller.",
+        "Danke, dass ihr dabei seid. Euer Support treibt uns voran.",
+        "Willst du mehr davon? Wir freuen uns über deine Unterstützung.",
+        "Wir liefern Qualität für euch. Hilf uns, weiterzuwachsen."
+    ),
+    "en": (
+        "Enjoying the content? Support the project with a donation.",
+        "We grow thanks to you. Every donation speeds up new releases.",
+        "Thanks for being here. Your support fuels our growth.",
+        "Want more content like this? We appreciate your support.",
+        "Built for you. Help us keep this project moving forward."
     )
-}.get(language, (
-    "Hello, friends! If you enjoy our content, please consider supporting us. Your donations help us create even more interesting material!",
-    "Congratulations, team! Our project is growing thanks to all of you. If you'd like to support us, click the link in the description. Every donation matters!",
-    "Friends, thank you for staying with us! If you want to contribute to the development of our project, click the link. Your support means a lot to us!"
-))
+}
+
+MESSAGES = __translate.get(language, __translate["en"])

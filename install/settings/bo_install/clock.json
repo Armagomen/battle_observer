@@ -1,13 +1,8 @@
 {
-  "battle": {
-    "enabled": true,
-    "format": "%d %b %Y - %H:%M:%S",
-    "x": -270, 
-    "y": 0
-  },
-  "enabled": true, 
-  "hangar": {
-    "enabled": true,
-    "format": "%d %b %Y - %H:%M:%S"
-  }
+  "enabled": false, 
+  "format": "%d %b %Y - %H:%M:%S", 
+  "inBattleEnabled": false, 
+  "inBattleX": -270, 
+  "inBattleY": 0, 
+  "inLobbyEnabled": false
 }

@@ -219,8 +219,8 @@ begin
   if Handle <> 0 then
   begin
     JSON_SetBool(Handle,'/enabled', WizardIsComponentSelected('clock'));
-    JSON_SetBool(Handle,'/hangar/enabled', WizardIsComponentSelected('clock/hangar'));
-    JSON_SetBool(Handle,'/battle/enabled', WizardIsComponentSelected('clock/battle'));
+    JSON_SetBool(Handle,'/inLobbyEnabled', WizardIsComponentSelected('clock/hangar'));
+    JSON_SetBool(Handle,'/inBattleEnabled', WizardIsComponentSelected('clock/battle'));
     JSON_Close(Handle);
   end;
 end;

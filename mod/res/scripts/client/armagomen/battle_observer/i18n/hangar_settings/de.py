@@ -1,31 +1,5 @@
 # coding=utf-8
 
-timeFormat_tooltip = "<br>".join((
-    "Format - Bedeutung",
-    "%a - Abkürzung des Wochentags",
-    "%A - Vollständiger Name des Wochentags",
-    "%b - Abkürzung des Monatsnamens",
-    "%B - Vollständiger Monatsname",
-    "%c - Datum und Uhrzeit",
-    "%d - Tag des Monats [01,31]",
-    "%H - Stunde (24-Stunden-Format) [00,23]",
-    "%I - Stunde (12-Stunden-Format) [01,12]",
-    "%j - Tag des Jahres [001,366]",
-    "%m - Monatsnummer [01,12]",
-    "%M - Minutenanzahl [00,59]",
-    "%p - AM oder PM (bei 12-Stunden-Format)",
-    "%S - Sekundenanzahl [00,61]",
-    "%U - Kalenderwoche (beginnend am Sonntag) [00,53]",
-    "%w - Wochentagsnummer [0(Sonntag),6]",
-    "%W - Kalenderwoche (beginnend am Montag) [00,53]",
-    "%x - Datum im systemabhängigen Format",
-    "%X - Uhrzeit im systemabhängigen Format",
-    "%y - Jahr ohne Jahrhundert [00,99]",
-    "%Y - Jahr mit Jahrhundert",
-    "%Z - Name der Zeitzone (leer, wenn nicht vorhanden)",
-    "%% - Zeichen '%'"
-))
-
 localization = {
     "configSelect": {
         "header": "Einstellungsoptionen",
@@ -145,14 +119,11 @@ localization = {
     },
     "clock": {
         "header": "Uhranzeige in Garage und Gefecht",
-        "battle*enabled": "Uhr im Gefecht",
-        "battle*format": "Uhr im Gefecht: Formatierung",
-        "battle*format_tooltip": timeFormat_tooltip,
-        "battle*x": "Uhr im Gefecht: horizontale Position",
-        "battle*y": "Uhr im Gefecht: vertikale Position",
-        "hangar*enabled": "Uhr in der Garage",
-        "hangar*format": "Uhr in der Garage: Formatierung",
-        "hangar*format_tooltip": timeFormat_tooltip,
+        "inBattleEnabled": "Uhr im Gefecht",
+        "inBattleX": "Uhr im Gefecht: horizontale Position",
+        "inBattleY": "Uhr im Gefecht: vertikale Position",
+        "inLobbyEnabled": "Uhr in der Garage",
+        "format": "Formatierung",
     },
     "hp_bars": {
         "header": "Team-Haltbarkeitsleisten-Einstellungen",
