@@ -1,4 +1,4 @@
-__version__ = "1.43.49"
+__version__ = "1.43.51"
 __author__ = "Armagomen"
 __copyright__ = "Copyright 2014-2026, Armagomen"
 __license__ = "CC BY-NC-SA 4.0"
