@@ -47,6 +47,9 @@ class IViewSettings(object):
     def invalidateComponents(self):
         raise NotImplementedError
 
+    def getActiveComponents(self):
+        raise NotImplementedError
+
     def clear(self):
         raise NotImplementedError
 
