@@ -322,23 +322,25 @@ ENCODING_LOCALE = getEncoding()
 ENCODING_ERRORS = 'ignore'
 
 
+def safe_import_module(path, name):
+    try:
+        module = importlib.import_module(path)
+    except ImportError as e:
+        logger.logError('Import error: {}', str(e))
+        return None
+
+    cls = getattr(module, name, None)
+    if cls is None:
+        logger.logError('Import error: module >> {} << has no attribute >> {} <<', str(module), name)
+    return cls
+
+
 def safe_import(iterPatches, noneResults=False):
     result = []
     for path, name in iterPatches:
-        try:
-            module = importlib.import_module(path)
-        except ImportError as e:
-            logger.logDebug('Import error: {}', str(e))
-        else:
-            cls = getattr(module, name, None)
-            if cls is not None:
-                result.append(cls)
-                continue
-            else:
-                logger.logError('Import error: module >> {} << has no attribute >> {} <<', str(module), name)
-        if noneResults:
-            result.append(None)
-
+        cls = safe_import_module(path, name)
+        if cls is not None or noneResults:
+            result.append(cls)
     return tuple(result)
 
 

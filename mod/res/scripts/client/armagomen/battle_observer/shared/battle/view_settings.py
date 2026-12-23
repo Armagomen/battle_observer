@@ -33,7 +33,7 @@ class ViewSettingsAS(IViewSettings):
     AS_ATTRIBUTE_NAME = 'as_BattleObserverCreate'
 
     def __init__(self):
-        self.components = None
+        self.__components = None
         self.battlePages = self.invalidateBattlePages()
         self.specialEventBattles = tuple(getattr(ARENA_GUI_TYPE, x, None) for x in ("LAST_STAND", "HALLOWEEN", "FORT_RUSH"))
 
@@ -49,12 +49,6 @@ class ViewSettingsAS(IViewSettings):
 
     def isLastStand(self):
         return self.gui.guiType == getattr(ARENA_GUI_TYPE, "LAST_STAND", None)
-
-    # def isHalloween(self):
-    #     return self.gui.guiType == getattr(ARENA_GUI_TYPE, "HALLOWEEN", None)
-    #
-    # def isFortRush(self):
-    #     return self.gui.guiType == getattr(ARENA_GUI_TYPE, "FORT_RUSH", None)
 
     def isSpecialEventBattle(self):
         return self.gui.guiType in self.specialEventBattles
@@ -126,8 +120,13 @@ class ViewSettingsAS(IViewSettings):
             return any(self.settingsLoader.settings.armor_calculator.get(key, False) for key in ARMOR_CALC_PARAMS)
         return False
 
+    def getActiveComponents(self):
+        if self.__components is None:
+            self.invalidateComponents()
+        return self.__components
+
     def invalidateComponents(self):
-        self.components = tuple(alias for alias, enabled in (
+        self.__components = tuple(alias for alias, enabled in (
             (BATTLE_ALIASES.STATISTICS, self.isStatisticsEnabled()),
             (BATTLE_ALIASES.HP_BARS, self.isHealthEnabled()),
             (BATTLE_ALIASES.MAIN_GUN, self.isMainGunEnabled()),
@@ -148,14 +147,14 @@ class ViewSettingsAS(IViewSettings):
             (BATTLE_ALIASES.COLORED_ICONS, self.isSconsEnabled())
         ) if enabled)
 
-        if self.gui.isInEpicRange() and self.components:
+        if self.gui.isInEpicRange() and self.__components:
             self.addInToEpicUI(True)
-        self.logger.logDebug("viewSettings _invalidateComponents: components={}", self.components)
+        self.logger.logDebug("viewSettings _invalidateComponents: components={}", self.__components)
 
     def clear(self):
-        if self.gui.isInEpicRange() and self.components:
+        if self.gui.isInEpicRange() and self.__components:
             self.addInToEpicUI(False)
-        self.components = None
+        self.__components = None
         self.logger.logDebug("clear viewSettings components")
 
     def addInToEpicUI(self, add):
@@ -170,14 +169,14 @@ class ViewSettingsAS(IViewSettings):
         action_ui = lambda s, a: s.add(a) if add else s.discard(a)
         action_never = _NEVER_HIDE.add if add else _NEVER_HIDE.discard
 
-        for alias in self.components:
+        for alias in self.__components:
             for state in states:
                 action_ui(_STATE_TO_UI[state], alias)
             if alias in NEVER_HIDE_FL:
                 action_never(alias)
 
     def registerViewComponents(self):
-        components = set(ALIAS_TO_CTRL.keys()).intersection(self.components)
+        components = set(ALIAS_TO_CTRL.keys()).intersection(self.__components)
         if components:
             grouped_aliases = defaultdict(list)
             for alias in components:

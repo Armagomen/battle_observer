@@ -2,7 +2,7 @@ import gc
 from armagomen._constants import BATTLE_ALIASES
 from armagomen._logger import IALogger
 from armagomen.battle_observer.shared.interface import IViewSettings
-from armagomen.utils.common import addCallback
+from armagomen.utils.common import addCallback, safe_import_module
 from frameworks.wulf import WindowLayer
 from gui.app_loader.settings import APP_NAME_SPACE
 from gui.Scaleform.framework import ComponentSettings, ScopeTemplates
@@ -12,45 +12,35 @@ from helpers import dependency
 
 __all__ = ()
 
+ALIAS_TO_VIEW = (
+    (BATTLE_ALIASES.STATISTICS, safe_import_module("armagomen.battle_observer.battle.statistics", "Statistics")),
+    (BATTLE_ALIASES.PANELS, safe_import_module("armagomen.battle_observer.battle.players_panels", "PlayersPanels")),
+    (BATTLE_ALIASES.ARMOR_CALC, safe_import_module("armagomen.battle_observer.battle.armor_calculator", "ArmorCalculator")),
+    (BATTLE_ALIASES.TIMER, safe_import_module("armagomen.battle_observer.battle.battle_timer", "BattleTimer")),
+    (BATTLE_ALIASES.DAMAGE_LOG, safe_import_module("armagomen.battle_observer.battle.damage_log", "DamageLog")),
+    (BATTLE_ALIASES.DAMAGE_LOG_EXT, safe_import_module("armagomen.battle_observer.battle.extended_damage_logs", "ExtendedDamageLogs")),
+    (BATTLE_ALIASES.DATE_TIME, safe_import_module("armagomen.battle_observer.battle.date_times", "DateTimes")),
+    (BATTLE_ALIASES.DEBUG, safe_import_module("armagomen.battle_observer.battle.debug_panel", "_DebugPanel")),
+    (BATTLE_ALIASES.DISPERSION_TIMER, safe_import_module("armagomen.battle_observer.battle.dispersion_timer", "DispersionTimer")),
+    (BATTLE_ALIASES.DISTANCE, safe_import_module("armagomen.battle_observer.battle.distance_to_enemy", "Distance")),
+    (BATTLE_ALIASES.FLIGHT_TIME, safe_import_module("armagomen.battle_observer.battle.flight_time", "FlightTime")),
+    (BATTLE_ALIASES.MAIN_GUN, safe_import_module("armagomen.battle_observer.battle.main_gun", "MainGun")),
+    (BATTLE_ALIASES.OWN_HEALTH, safe_import_module("armagomen.battle_observer.battle.own_health", "OwnHealth")),
+    (BATTLE_ALIASES.SIXTH_SENSE, safe_import_module("armagomen.battle_observer.battle.sixth_sense", "SixthSense")),
+    (BATTLE_ALIASES.TEAM_BASES, safe_import_module("armagomen.battle_observer.battle.team_bases", "TeamBases")),
+    (BATTLE_ALIASES.HP_BARS, safe_import_module("armagomen.battle_observer.battle.teams_hp", "TeamsHP")),
+    (BATTLE_ALIASES.MAP, safe_import_module("armagomen.battle_observer.battle.minimap", "MinimapZoomPlugin")),
+    (BATTLE_ALIASES.COLORED_ICONS, safe_import_module("armagomen.battle_observer.battle.colored_icons", "ColoredIcons")),
+)
+
 
 def getViewSettings():
-    from armagomen.battle_observer.battle.armor_calculator import ArmorCalculator
-    from armagomen.battle_observer.battle.battle_timer import BattleTimer
-    from armagomen.battle_observer.battle.damage_log import DamageLog
-    from armagomen.battle_observer.battle.date_times import DateTimes
-    from armagomen.battle_observer.battle.dispersion_timer import DispersionTimer
-    from armagomen.battle_observer.battle.distance_to_enemy import Distance
-    from armagomen.battle_observer.battle.extended_damage_logs import ExtendedDamageLogs
-    from armagomen.battle_observer.battle.flight_time import FlightTime
-    from armagomen.battle_observer.battle.main_gun import MainGun
-    from armagomen.battle_observer.battle.minimap import MinimapZoomPlugin
-    from armagomen.battle_observer.battle.own_health import OwnHealth
-    from armagomen.battle_observer.battle.players_panels import PlayersPanels
-    from armagomen.battle_observer.battle.sixth_sense import SixthSense
-    from armagomen.battle_observer.battle.debug_panel import _DebugPanel
-    from armagomen.battle_observer.battle.team_bases import TeamBases
-    from armagomen.battle_observer.battle.teams_hp import TeamsHP
-    from armagomen.battle_observer.battle.statistics import Statistics
-    from armagomen.battle_observer.battle.colored_icons import ColoredIcons
-    return (
-        ComponentSettings(BATTLE_ALIASES.STATISTICS, Statistics, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.PANELS, PlayersPanels, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.ARMOR_CALC, ArmorCalculator, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.TIMER, BattleTimer, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.DAMAGE_LOG, DamageLog, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.DAMAGE_LOG_EXT, ExtendedDamageLogs, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.DATE_TIME, DateTimes, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.DEBUG, _DebugPanel, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.DISPERSION_TIMER, DispersionTimer, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.DISTANCE, Distance, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.FLIGHT_TIME, FlightTime, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.MAIN_GUN, MainGun, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.OWN_HEALTH, OwnHealth, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.SIXTH_SENSE, SixthSense, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.TEAM_BASES, TeamBases, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.HP_BARS, TeamsHP, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.MAP, MinimapZoomPlugin, ScopeTemplates.DEFAULT_SCOPE),
-        ComponentSettings(BATTLE_ALIASES.COLORED_ICONS, ColoredIcons, ScopeTemplates.DEFAULT_SCOPE),
+    viewSettings = dependency.instance(IViewSettings)
+    components = viewSettings.getActiveComponents()
+    return tuple(
+        ComponentSettings(alias, view, ScopeTemplates.DEFAULT_SCOPE)
+            for alias, view in ALIAS_TO_VIEW
+            if view is not None and alias in components
     )
 
 
@@ -63,32 +53,33 @@ def getContextMenuHandlers():
 
 
 class ViewHandlerBattle(PackageBusinessHandler):
-    wiewSettings = dependency.descriptor(IViewSettings)
+    viewSettings = dependency.descriptor(IViewSettings)
     logger = dependency.descriptor(IALogger)
 
     def __init__(self):
-        listeners = tuple((alias, self.eventListener) for alias in self.wiewSettings.battlePages)
+        listeners = tuple((alias, self.eventListener) for alias in self.viewSettings.battlePages)
         super(ViewHandlerBattle, self).__init__(listeners, appNS=APP_NAME_SPACE.SF_BATTLE, scope=EVENT_BUS_SCOPE.BATTLE)
         self.__counter = 0
 
-    def init(self):
-        super(ViewHandlerBattle, self).init()
-        self.wiewSettings.invalidateComponents()
-
     def fini(self):
-        self.wiewSettings.clear()
+        self.viewSettings.clear()
+        self.__counter = 0
         super(ViewHandlerBattle, self).fini()
         gc.collect()
 
     def eventListener(self, event):
-        if self.wiewSettings.components:
-            self.wiewSettings.registerViewComponents()
+        components = self.viewSettings.getActiveComponents()
+        if components:
+            self.viewSettings.registerViewComponents()
             self.__findView(event.alias)
-            self.logger.logInfo("ViewHandlerBattle: Register components for view: {}: {}", event.alias, self.wiewSettings.components)
+            self.logger.logInfo("ViewHandlerBattle: Register components for view: {}: {}", event.alias, components)
 
     def onViewFounded(self, view):
-        view._blToggling.update(self.wiewSettings.components)
-        view.flashObject.as_BattleObserverCreate(self.wiewSettings.components)
+        self.__counter = 0
+        components = self.viewSettings.getActiveComponents()
+        if components:
+            view._blToggling.update(components)
+            view.flashObject.as_BattleObserverCreate(components)
 
     def __try_load(self):
         self.__counter += 1
@@ -98,8 +89,8 @@ class ViewHandlerBattle(PackageBusinessHandler):
         if not self.__try_load():
             return
         view = self.findViewByAlias(WindowLayer.VIEW, alias)
-        if view and hasattr(view.flashObject, self.wiewSettings.AS_ATTRIBUTE_NAME):
+        if view and view._isDAAPIInited() and hasattr(view.flashObject, self.viewSettings.AS_ATTRIBUTE_NAME):
             self.onViewFounded(view)
         else:
-            self.logger.logDebug("_getView: {} not found in {} or view is None", self.wiewSettings.AS_ATTRIBUTE_NAME, str(view))
+            self.logger.logDebug("_getView: {} not found in {} or view is None", self.viewSettings.AS_ATTRIBUTE_NAME, str(view))
             addCallback(0.1, self.__findView, alias)
