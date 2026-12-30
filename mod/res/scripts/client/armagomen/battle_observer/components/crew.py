@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from AccountCommands import VEHICLE_SETTINGS_FLAG
 from armagomen._constants import CREW
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.i18n.crew import CREW_DIALOG_BY_LANG, CREW_XP
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.on_vehicle_change import OnVehicleChangeSubscribed

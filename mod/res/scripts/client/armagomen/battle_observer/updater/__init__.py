@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from account_helpers.settings_core.settings_constants import GAME
 from armagomen._constants import GLOBAL, URLS
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.i18n.updater import LOCALIZED_BY_LANG
 from armagomen.utils.async_request import async_url_request
 from armagomen.utils.common import GAME_VERSION, getObserverCachePath, getUpdatePath, joinAndNormalizePath, MODS_DIR, VERSIONED_MODS_DIR

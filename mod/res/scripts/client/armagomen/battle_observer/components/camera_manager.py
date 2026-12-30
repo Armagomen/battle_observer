@@ -6,7 +6,7 @@ import TriggersManager
 from account_helpers.settings_core.settings_constants import GAME
 from aih_constants import CTRL_MODE_NAME
 from armagomen._constants import ARCADE, EFFECTS, GLOBAL, SNIPER, STRATEGIC
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.utils.common import addCallback, MinMax, ResMgr
 from armagomen.utils.override import toggleOverride

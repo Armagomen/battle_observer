@@ -1,6 +1,6 @@
 import gc
 from armagomen._constants import BATTLE_ALIASES
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.shared.interface import IViewSettings
 from armagomen.utils.common import addCallback, safe_import_module
 from frameworks.wulf import WindowLayer

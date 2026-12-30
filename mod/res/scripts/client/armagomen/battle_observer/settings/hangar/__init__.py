@@ -1,22 +1,24 @@
 import copy
 from math import ceil
 
-from armagomen._constants import (ANOTHER, ARCADE, CLOCK, CLOCK_STYLES, COLORED_ICONS, CONFIG_INTERFACE, DAMAGE_LOG, DEBUG_PANEL,
-                                  DISPERSION, GLOBAL, HP_BARS, MAIN, MINIMAP, MOD_NAME, PANELS, SIXTH_SENSE, SNIPER, STATISTICS, STRATEGIC,
-                                  URLS)
-from armagomen._logger import IALogger
+from Keys import KEY_LALT, KEY_RALT
+from armagomen._constants import (
+    ANOTHER, ARCADE, CLOCK, CLOCK_STYLES, COLORED_ICONS, CONFIG_INTERFACE, DAMAGE_LOG, DEBUG_PANEL,
+    DISPERSION, GLOBAL, HP_BARS, MAIN, MINIMAP, MOD_NAME, PANELS, SIXTH_SENSE, SNIPER, STATISTICS, STRATEGIC,
+    URLS,
+)
+from armagomen.logger import IALogger
 from armagomen.battle_observer.i18n.hangar_settings import localization, LOCKED_MESSAGE
-from armagomen.battle_observer.settings.hangar.settings_helper import C_INTERFACE_SPLITTER, convertDict, getCollectionIndex, makeTooltip, \
-    unpackDictPath
+from armagomen.battle_observer.settings.hangar.settings_helper import (
+    C_INTERFACE_SPLITTER, convertDict, getCollectionIndex, makeTooltip, unpackDictPath,
+)
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
-from armagomen.utils.common import (delayedCall, encodeData, ENCODING_ERRORS, ENCODING_LOCALE, IS_XVM_INSTALLED, openWebBrowser,
-                                    printDebuginfo, safe_index,
-                                    SIXTH_SENSE_LIST,
-                                    SIXTH_SENSE_PATH, unicodeTime)
+from armagomen.utils.common import (
+    delayedCall, encodeData, IS_XVM_INSTALLED, openWebBrowser, printDebuginfo, safe_index, safe_int, SIXTH_SENSE_LIST,
+    SIXTH_SENSE_PATH, unicodeTime,
+)
 from debug_utils import LOG_CURRENT_EXCEPTION
 from helpers import dependency
-from Keys import KEY_LALT, KEY_RALT
-from time import strftime
 
 settingsVersion = 45
 LOCKED_BLOCKS = {STATISTICS.NAME, PANELS.NAME, MINIMAP.NAME, COLORED_ICONS.NAME}
@@ -41,7 +43,7 @@ class CreateElement(object):
             return {
                 'type': 'Label', 'text': block.get(name, name),
                 'tooltip': makeTooltip(block.get(name, name), block.get('{}_tooltip'.format(name))),
-                'tooltipIcon': 'no_icon'
+                'tooltipIcon': 'no_icon',
             }
         return None
 
@@ -62,8 +64,10 @@ class CreateElement(object):
     def createControl(self, blockID, varName, value, cType=None):
         result = self.createLabel(blockID, varName)
         if result is not None:
-            result.update({'type': self.getControlType(value, cType), 'value': value, 'varName': varName,
-                           GLOBAL.WIDTH: 350, 'defaultSelection': False})
+            result.update({
+                'type': self.getControlType(value, cType), 'value': value, 'varName': varName,
+                GLOBAL.WIDTH: 350, 'defaultSelection': False,
+            })
             if cType == 'Button':
                 result.update({GLOBAL.WIDTH: 300, 'btnName': varName})
         return result
@@ -85,24 +89,31 @@ class CreateElement(object):
         if result is not None:
             image = "<img src='img://{}{}' width='180' height='180'>"
             result.update({
-                'options': [{'label': x.rsplit('.', 1)[0], 'tooltip': makeTooltip(body=image.format(SIXTH_SENSE_PATH, x))} for x in icons],
-                GLOBAL.WIDTH: 190})
+                'options': [
+                    {'label': x.rsplit('.', 1)[0], 'tooltip': makeTooltip(body=image.format(SIXTH_SENSE_PATH, x))} for x
+                    in icons],
+                GLOBAL.WIDTH: 190,
+            })
         return result
 
     def createDebugStyleDropDown(self, blockID, varName, icons, icon):
         result = self.createControl(blockID, varName, icon, cType='Dropdown')
         if result is not None:
             image = "<img src='img://gui/maps/icons/battle_observer/style/debug/{}.jpg' width='240'>"
-            result.update({'options': [{'label': x, 'tooltip': makeTooltip(body=image.format(x))} for x in icons],
-                           GLOBAL.WIDTH: 190})
+            result.update({
+                'options': [{'label': x, 'tooltip': makeTooltip(body=image.format(x))} for x in icons],
+                GLOBAL.WIDTH: 190,
+            })
         return result
 
     def createBarStyleDropDown(self, blockID, varName, icons, icon):
         result = self.createControl(blockID, varName, icon, cType='Dropdown')
         if result is not None:
             image = "<img src='img://gui/maps/icons/battle_observer/style/health/{}.jpg' width='300'>"
-            result.update({'options': [{'label': x, 'tooltip': makeTooltip(body=image.format(x))} for x in icons],
-                           GLOBAL.WIDTH: 190})
+            result.update({
+                'options': [{'label': x, 'tooltip': makeTooltip(body=image.format(x))} for x in icons],
+                GLOBAL.WIDTH: 190,
+            })
         return result
 
     def createRadioButtonGroup(self, blockID, varName, options, value):
@@ -138,8 +149,12 @@ class CreateElement(object):
     def createRangeSlider(self, blockID, varName, vMin, vMax, step, minRangeDistance, divisionLabelStep, value):
         result = self.__createNumeric(blockID, varName, 'RangeSlider', value, vMin=vMin, vMax=vMax)
         if result is not None:
-            result.update(
-                {'snapInterval': step, "minRangeDistance": minRangeDistance, "divisionStep": 1, "divisionLabelStep": divisionLabelStep})
+            result.update({
+                'snapInterval': step,
+                "minRangeDistance": minRangeDistance,
+                "divisionStep": 1,
+                "divisionLabelStep": divisionLabelStep,
+            })
         return result
 
     def createStepsRangeSlider(self, blockID, varName, value):
@@ -155,11 +170,14 @@ class CreateElement(object):
             'modDisplayName': "<font color='#FFFFFF'>{}</font>".format(name),
             'settingsVersion': settingsVersion, GLOBAL.ENABLED: params.get(GLOBAL.ENABLED, True) and not warning,
             'showToggleButton': GLOBAL.ENABLED in params and not warning, 'inBattle': False,
-            'position': CONFIG_INTERFACE.BLOCK_IDS.index(blockID), 'column1': column1, 'column2': column2
+            'position': CONFIG_INTERFACE.BLOCK_IDS.index(blockID), 'column1': column1, 'column2': column2,
         }
 
-    hk_bk = ((MINIMAP.ZOOM, MINIMAP.ZOOM_KEY), (DAMAGE_LOG.NAME, DAMAGE_LOG.HOT_KEY), (PANELS.NAME, PANELS.BAR_HOT_KEY),
-             (PANELS.NAME, PANELS.DAMAGES_HOT_KEY), (STATISTICS.NAME, STATISTICS.HOT_KEY))
+    hk_bk = (
+        (MINIMAP.ZOOM, MINIMAP.ZOOM_KEY), (DAMAGE_LOG.NAME, DAMAGE_LOG.HOT_KEY), (PANELS.NAME, PANELS.BAR_HOT_KEY),
+        (PANELS.NAME, PANELS.DAMAGES_HOT_KEY), (STATISTICS.NAME, STATISTICS.HOT_KEY),
+    )
+
     distRange = ((ARCADE.NAME, ARCADE.DIST_RANGE), (STRATEGIC.NAME, STRATEGIC.DIST_RANGE))
 
     def createItem(self, blockID, key, value):
@@ -223,7 +241,7 @@ class SettingsInterface(CreateElement):
         kwargs = {
             'name': localization['service']['name'], 'description': localization['service']['description'],
             'icon': 'gui/maps/icons/battle_observer/hangar_settings_image.png',
-            GLOBAL.ENABLED: True, 'login': True, 'lobby': True, 'callback': self.load_window
+            GLOBAL.ENABLED: True, 'login': True, 'lobby': True, 'callback': self.load_window,
         }
         self.modsListApi.addModification(MOD_NAME, **kwargs)
 
@@ -235,8 +253,10 @@ class SettingsInterface(CreateElement):
             try:
                 template = self.getTemplate(blockID)
                 if template is not None:
-                    self.vxSettingsApi.addMod(MOD_NAME, blockID, lambda *args: template, dict(), lambda *args: None,
-                                              button_handler=self.onButtonPress)
+                    self.vxSettingsApi.addMod(
+                        MOD_NAME, blockID, lambda *args: template, dict(), lambda *args: None,
+                        button_handler=self.onButtonPress,
+                    )
                 else:
                     self.logger.logWarning("SettingsInterface addModsToVX template is None: {}", blockID)
             except Exception as err:
@@ -323,7 +343,8 @@ class SettingsInterface(CreateElement):
             self.loader.addToFiniUpdate(blockID)
             self.loader.onModSettingsChanged(blockID, changed_settings)
             self.logger.logDebug('onSettingsChanged: blockID: {} changed_settings: {}', blockID, changed_settings)
-            if blockID == MAIN.NAME and MAIN.DEBUG in changed_settings and self.logger.set_debug(changed_settings[MAIN.DEBUG]):
+            if (blockID == MAIN.NAME and MAIN.DEBUG in changed_settings and
+                    self.logger.set_debug(changed_settings[MAIN.DEBUG])):
                 printDebuginfo()
 
     def onDataChanged(self, modID, blockID, varName, value, *a, **k):
@@ -364,13 +385,17 @@ class SettingsInterface(CreateElement):
         """Create templates, do not change."""
         settings_block = getattr(self.loader.settings, blockID, {})
         if blockID == ANOTHER.CONFIG_SELECT:
-            column1 = [self.createRadioButtonGroup(blockID, 'selector', self.loader.configsList, self.configID),
-                       self.createControl(blockID, 'reload_config', 0, 'Button')]
-            column2 = [self.createControl(blockID, 'donate_button_ua', URLS.DONATE, 'Button'),
-                       self.createControl(blockID, 'discord_button', URLS.DISCORD, 'Button')]
+            column1 = [
+                self.createRadioButtonGroup(blockID, 'selector', self.loader.configsList, self.configID),
+                self.createControl(blockID, 'reload_config', 0, 'Button'),
+            ]
+            column2 = [
+                self.createControl(blockID, 'donate_button_ua', URLS.DONATE, 'Button'),
+                self.createControl(blockID, 'discord_button', URLS.DISCORD, 'Button'),
+            ]
         else:
             columns = sorted(self.genItems(blockID, settings_block), key=lambda x: x["varName"])
-            middle_index = int(ceil(len(columns) / 2.0))
+            middle_index = safe_int(ceil(len(columns) / 2.0))
             column1 = columns[:middle_index]
             column2 = columns[middle_index:]
 

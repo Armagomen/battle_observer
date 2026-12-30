@@ -2,10 +2,10 @@ import json
 from collections import defaultdict
 
 from armagomen._constants import API_KEY
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.shared.interface import IStatisticsDataLoader
 from armagomen.utils.async_request import async_url_request
-from armagomen.utils.common import addCallback
+from armagomen.utils.common import addCallback, safe_int
 from datetime import datetime, timedelta
 from Event import SafeEvent
 from helpers import dependency
@@ -21,8 +21,10 @@ def get_urls():
     if not domain:
         return None, None
     main = "https://api.worldoftanks.%s/wot/account/" % domain
-    info_url = main + ("info/?application_id=%s&account_id={}&extra=statistics.random&"
-                       "fields=statistics.random.wins,statistics.random.battles") % API_KEY
+    info_url = (
+        main + ("info/?application_id=%s&account_id={}&extra=statistics.random&"
+                "fields=statistics.random.wins,statistics.random.battles") % API_KEY
+    )
     wtr_url = main + "wtr/?application_id=%s&account_id={}&fields=rating" % API_KEY
     return info_url, wtr_url
 
@@ -73,7 +75,7 @@ class StatisticsDataLoader(IStatisticsDataLoader):
                     continue
                 random_stats = statistics.get("random")
                 if isinstance(random_stats, dict) and random_stats:
-                    self.__cached_players[k].update(random_stats)
+                    self.__cached_players[k].update((key, safe_int(val)) for key, val in random_stats.iteritems())
             self.logger.logDebug("StatisticsDataLoader/__onInfoResponse: FINISH request INFO data={}", response_data)
             self.requestWTR(DBIDs)
         else:
@@ -92,7 +94,7 @@ class StatisticsDataLoader(IStatisticsDataLoader):
             for k, v in response_data.iteritems():
                 if not isinstance(v, dict):
                     continue
-                self.__cached_players[k].update(v)
+                self.__cached_players[k].update((key, safe_int(val)) for key, val in v.iteritems())
             self.logger.logDebug("StatisticsDataLoader/__onWTRResponse: FINISH request WTR data={}", response_data)
             self.onResponse(DBIDs)
         else:
@@ -100,7 +102,7 @@ class StatisticsDataLoader(IStatisticsDataLoader):
 
     def onResponse(self, DBIDs):
         arenaDP = self.sessionProvider.getArenaDP()
-        self.onDataResponse({arenaDP.getVehIDByAccDBID(int(accountDBID)): self.__cached_players[accountDBID] for accountDBID in DBIDs})
+        self.onDataResponse({arenaDP.getVehIDByAccDBID(safe_int(accountDBID)): self.__cached_players[accountDBID] for accountDBID in DBIDs})
         self._load_try = 0
 
     def delayedLoad(self, code, method, DBIDs):

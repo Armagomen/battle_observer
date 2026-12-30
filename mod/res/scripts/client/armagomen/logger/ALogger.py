@@ -1,4 +1,4 @@
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 
 
 class ALogger(IALogger):

@@ -1,5 +1,5 @@
 from armagomen._constants import AVG_EFFICIENCY_HANGAR, GLOBAL, LOBBY_ALIASES
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.interface import IBOCurrentVehicleCachedData
 from frameworks.wulf import ViewModel

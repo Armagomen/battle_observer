@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.shared.interface import IBOPlayersDamageController
 from Event import SafeEvent
 from helpers import dependency
@@ -28,9 +28,6 @@ class PlayersDamageController(IBOPlayersDamageController):
         self.logger.logInfo("Finished PlayersDamageController")
 
     def subscribe(self, spaceID):
-        if spaceID == GuiGlobalSpaceID.LOBBY and self.__prevSpaceID in (GuiGlobalSpaceID.BATTLE, GuiGlobalSpaceID.BATTLE_LOADING):
-            self.__damages.clear()
-        self.__prevSpaceID = spaceID
         if spaceID == GuiGlobalSpaceID.BATTLE:
             arena = self.sessionProvider.arenaVisitor.getArenaSubscription()
             if arena is not None:
@@ -38,13 +35,14 @@ class PlayersDamageController(IBOPlayersDamageController):
 
     def unsubscribe(self, spaceID):
         if spaceID == GuiGlobalSpaceID.BATTLE:
+            self.__damages.clear()
             arena = self.sessionProvider.arenaVisitor.getArenaSubscription()
             if arena is not None:
                 arena.onVehicleHealthChanged -= self.__onVehicleHealthChanged
 
-    def __onVehicleHealthChanged(self, targetID, attackerID, damage):
-        if damage > 0 and targetID != attackerID:
-            self.__damages[attackerID] += damage
+    def __onVehicleHealthChanged(self, targetID, attackerID, deltaHealth):
+        if deltaHealth > 0 and targetID != attackerID:
+            self.__damages[attackerID] += deltaHealth
             self.onPlayerDamageChanged(attackerID, self.__damages[attackerID])
 
     def getPlayerDamage(self, vehicleID):

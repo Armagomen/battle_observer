@@ -31,7 +31,7 @@ def loadComponents(is_replay):
         load.discard('auto_claim_clan_reward')
 
     from helpers import dependency
-    from armagomen._logger import IALogger
+    from armagomen.logger import IALogger
     logger = dependency.instance(IALogger)
     logger.logInfo("Loading components: {}", load)
 

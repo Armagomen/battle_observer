@@ -1,7 +1,7 @@
 import math
 from collections import namedtuple
 
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.shared.interface import IBOCurrentVehicleCachedData
 from armagomen.battle_observer.shared.on_vehicle_change import OnVehicleChangeSubscribed
 from dossiers2.ui.achievements import MARK_ON_GUN_RECORD

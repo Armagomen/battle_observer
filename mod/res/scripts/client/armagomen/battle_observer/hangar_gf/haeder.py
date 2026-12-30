@@ -1,5 +1,5 @@
 from armagomen._constants import GLOBAL, HANGAR_HEADER, LOBBY_ALIASES
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.utils.common import TimeInterval
 from frameworks.wulf import ViewModel

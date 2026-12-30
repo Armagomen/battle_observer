@@ -1,6 +1,6 @@
 from adisp import adisp_process
 from armagomen._constants import MAIN
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.on_vehicle_change import OnVehicleChangeSubscribed
 from armagomen.utils.common import delayedCall

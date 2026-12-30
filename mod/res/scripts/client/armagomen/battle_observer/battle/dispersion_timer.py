@@ -1,5 +1,5 @@
 from armagomen._constants import DISPERSION_TIMER, POSTMORTEM_MODES
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.meta.battle.dispersion_timer_meta import DispersionTimerMeta
 from armagomen.utils.common import percentToColor
 from armagomen.utils.override import toggleOverride

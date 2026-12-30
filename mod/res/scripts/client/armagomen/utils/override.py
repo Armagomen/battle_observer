@@ -1,6 +1,6 @@
 import types
 
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from helpers import dependency
 
 logger = dependency.instance(IALogger)

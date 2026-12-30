@@ -1,7 +1,7 @@
 from __future__ import absolute_import, division
 
 from armagomen._constants import ARMOR_CALC, GLOBAL
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.interface import IShotResultHelper
 from armagomen.battle_observer.shared.on_vehicle_change import isSpecialBattleVehicle

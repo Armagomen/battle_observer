@@ -9,7 +9,7 @@ from colorsys import hsv_to_rgb
 import BigWorld
 
 import ResMgr
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from gui.shared.utils.TimeInterval import TimeInterval as _TimeInterval
 from helpers import dependency
 
@@ -32,8 +32,8 @@ GAME_VERSION = os.path.split(VERSIONED_MODS_DIR)[-1]
 MinMax = namedtuple('MinMax', ('min', 'max'))
 
 IS_COMMON_TEST = ResMgr.openSection('../game_info.xml/game/').readString('id', '') == 'WOT.CT.PRODUCTION'
-IS_XVM_INSTALLED = os.path.exists(joinAndNormalizePath(__mods_dir, 'com.modxvm.xfw')) and os.path.exists(
-    joinAndNormalizePath('./res_mods/mods/xfw_packages/xvm_main'))
+xvm_pkg = joinAndNormalizePath('./res_mods/mods/xfw_packages/xvm_main')
+IS_XVM_INSTALLED = os.path.exists(joinAndNormalizePath(__mods_dir, 'com.modxvm.xfw')) and os.path.exists(xvm_pkg)
 
 
 def addCallback(delay, callMethod, *args, **kwargs):
@@ -393,3 +393,12 @@ def unicodeTime(ts):
     if "%p" in ts and not time_string.upper().endswith(("AM", "PM")):
         time_string = time_string.rstrip() + (" PM" if now.tm_hour >= 12 else " AM")
     return unicode(time_string, ENCODING_LOCALE, ENCODING_ERRORS)
+
+
+def safe_int(value):
+    if value is None:
+        return 0
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return value

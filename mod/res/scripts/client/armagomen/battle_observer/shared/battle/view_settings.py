@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 from armagomen._constants import ARMOR_CALC_PARAMS, BATTLE_ALIASES, CLOCK, DAMAGE_LOG, FLIGHT_TIME, GLOBAL, MINIMAP
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.battle_observer.shared.interface import IStatisticsDataLoader, IViewSettings
 from armagomen.utils.common import IS_XVM_INSTALLED

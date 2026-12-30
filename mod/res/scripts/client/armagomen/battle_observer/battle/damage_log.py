@@ -40,15 +40,17 @@ class DamageLog(DamageLogsMeta):
             template_list = (line for line in template_list if DAMAGE_LOG.STUN_ICON not in line)
         else:
             self.stun_added = True
-        self.top_log.update(self.settings[DAMAGE_LOG.ICONS],
-                            tankDamageAvgColor=COLORS.WHITE,
-                            tankAssistAvgColor=COLORS.WHITE,
-                            tankBlockedAvgColor=COLORS.WHITE,
-                            tankStunAvgColor=COLORS.WHITE,
-                            tankAvgDamage=avg_data.tankAvgDamage,
-                            tankAvgAssist=avg_data.tankAvgAssist,
-                            tankAvgStun=avg_data.tankAvgStun,
-                            tankAvgBlocked=avg_data.tankAvgBlocked)
+        self.top_log.update(
+            self.settings[DAMAGE_LOG.ICONS],
+            tankDamageAvgColor=COLORS.WHITE,
+            tankAssistAvgColor=COLORS.WHITE,
+            tankBlockedAvgColor=COLORS.WHITE,
+            tankStunAvgColor=COLORS.WHITE,
+            tankAvgDamage=avg_data.tankAvgDamage,
+            tankAvgAssist=avg_data.tankAvgAssist,
+            tankAvgStun=avg_data.tankAvgStun,
+            tankAvgBlocked=avg_data.tankAvgBlocked
+        )
         self.top_log_template = self.settings[DAMAGE_LOG.TOP_LOG_SEPARATE].join(template_list)
         self.as_updateTopLogS(self.top_log_template % self.top_log)
 

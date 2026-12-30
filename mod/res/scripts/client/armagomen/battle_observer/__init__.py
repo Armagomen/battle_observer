@@ -2,7 +2,7 @@ from __future__ import absolute_import
 
 from sys import version
 
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from helpers import dependency
 from realm import CURRENT_REALM
 

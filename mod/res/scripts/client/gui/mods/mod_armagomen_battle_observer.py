@@ -74,7 +74,7 @@ def init():
     from helpers.dependency import _g_manager, DependencyManager
 
     manager = _g_manager  # type: DependencyManager
-    from armagomen._logger.ALogger import ALogger, IALogger
+    from armagomen.logger.ALogger import ALogger, IALogger
     manager.addInstance(IALogger, ALogger(logging.getLogger(__name__)), finalizer='fini')
 
     from armagomen.battle_observer import Core, IBOCore

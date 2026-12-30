@@ -1,5 +1,5 @@
 from armagomen._constants import CLOCK, CLOCK_STYLES, GLOBAL, LOBBY_ALIASES
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.settings.interface import IBOSettingsLoader
 from armagomen.utils.common import TimeInterval, unicodeTime
 from frameworks.wulf import ViewModel

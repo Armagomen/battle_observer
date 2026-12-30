@@ -1,7 +1,7 @@
 # coding=utf-8
 from collections import namedtuple
 
-from armagomen._logger import IALogger
+from armagomen.logger import IALogger
 from armagomen.battle_observer.shared.interface import IBOKeysListener
 from gui import InputHandler
 from helpers import dependency
